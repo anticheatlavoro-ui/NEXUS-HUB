@@ -57,7 +57,9 @@ Button.TextStrokeTransparency = 0
 Button.TextSize = 18
 Button.TextScaled = false
 Button.Font = Enum.Font.GothamBold
-Button.Text = text
+Button.Text = "PROVA"
+Button.TextColor3 = Color3.fromRGB(255, 255, 0)
+Button.TextScaled = true
 Button.ZIndex = 10
     Button.Parent = Frame
 
