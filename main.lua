@@ -1,4 +1,4 @@
--- NEXUS HUB V4.4 | UI animata + diagnostica + visualizzazione e mira
+-- NEXUS HUB V4.6 | UI animata + diagnostica + visualizzazione e mira
 -- Per test autorizzati. Non recupera modelli non replicati al client.
 local Players=game:GetService('Players')
 local UIS=game:GetService('UserInputService')
@@ -11,46 +11,55 @@ local old=pg:FindFirstChild('NEXUS_V4_GUI');if old then old:Destroy() end
 local S={ESP=false,Aimbot=false,Names=true,Distance=true,Health=false,BoxESP=true,Skeleton=false,TeamCheck=false,FOV=180,Smooth=.52,Color='Red',Transparency=0}
 local colors={Red=Color3.fromRGB(255,70,70),Green=Color3.fromRGB(70,240,130),Blue=Color3.fromRGB(70,145,255)}
 local conns,marks,tweens={},{},{}
-local gui=Instance.new('ScreenGui');gui.Name='NEXUS_V4_GUI';gui.ResetOnSpawn=false;gui.DisplayOrder=80;gui.Parent=pg
+local gui=Instance.new('ScreenGui');gui.Name='NEXUS_V4_GUI';gui.ResetOnSpawn=false;gui.DisplayOrder=80;gui.ZIndexBehavior=Enum.ZIndexBehavior.Global;gui.Parent=pg
 local function corner(x,r)local c=Instance.new('UICorner');c.CornerRadius=UDim.new(0,r or 10);c.Parent=x end
 local function frame(parent,name,size,pos,color)
- local f=Instance.new('Frame');f.Name=name;f.Size=size;f.Position=pos;f.BackgroundColor3=color;f.BorderSizePixel=0;f.Parent=parent;corner(f);return f
+ local f=Instance.new('Frame');f.Name=name;f.Size=size;f.Position=pos;f.BackgroundColor3=color;f.BorderSizePixel=0;f.ZIndex=parent.ZIndex+1;f.Parent=parent;corner(f);return f
 end
 local function text(parent,t,size,pos,px,color)
- local l=Instance.new('TextLabel');l.Size=size;l.Position=pos;l.BackgroundTransparency=1;l.Text=t;l.TextColor3=color or Color3.fromRGB(232,241,255);l.TextSize=px or 15;l.Font=Enum.Font.Gotham;l.TextXAlignment=Enum.TextXAlignment.Left;l.Parent=parent;return l
+ local l=Instance.new('TextLabel');l.Size=size;l.Position=pos;l.BackgroundTransparency=1;l.Text=t;l.TextColor3=color or Color3.fromRGB(232,241,255);l.TextSize=px or 15;l.Font=Enum.Font.Gotham;l.ZIndex=parent.ZIndex+2;l.TextXAlignment=Enum.TextXAlignment.Left;l.Parent=parent;return l
 end
 local function button(parent,t,size,pos)
- local b=Instance.new('TextButton');b.Size=size;b.Position=pos;b.Text=t;b.TextColor3=Color3.fromRGB(239,246,255);b.TextSize=14;b.Font=Enum.Font.GothamBold;b.BackgroundColor3=Color3.fromRGB(29,43,68);b.BorderSizePixel=0;b.Parent=parent;corner(b,8);return b
+ local b=Instance.new('TextButton');b.Size=size;b.Position=pos;b.Text=t;b.TextColor3=Color3.fromRGB(239,246,255);b.TextSize=14;b.Font=Enum.Font.GothamBold;b.ZIndex=parent.ZIndex+3;b.BackgroundColor3=Color3.fromRGB(29,43,68);b.BorderSizePixel=0;b.Parent=parent;corner(b,8);return b
 end
-local main=frame(gui,'Main',UDim2.fromOffset(720,470),UDim2.new(.5,-360,.5,-235),Color3.fromRGB(12,18,31));main.ClipsDescendants=true
-local ambient=frame(main,'AnimatedBackground',UDim2.new(1,-174,1,0),UDim2.fromOffset(174,0),Color3.fromRGB(11,26,45));ambient.ClipsDescendants=true
+local main=frame(gui,'Main',UDim2.fromOffset(720,470),UDim2.new(.5,-360,.5,-235),Color3.fromRGB(12,18,31));main.ZIndex=2;main.ClipsDescendants=true
+local ambient=frame(main,'AnimatedBackground',UDim2.new(1,-174,1,0),UDim2.fromOffset(174,0),Color3.fromRGB(11,26,45));ambient.ZIndex=3;ambient.ClipsDescendants=true
 for i=1,24 do
- local dot=frame(ambient,'Particle'..i,UDim2.fromOffset(i%4==0 and 7 or 4,i%4==0 and 7 or 4),UDim2.new(((i*37)%100)/100,0,1.1,0),Color3.fromRGB(45,150+i%4*20,255));corner(dot,20)
+ local dot=frame(ambient,'Particle'..i,UDim2.fromOffset(i%4==0 and 7 or 4,i%4==0 and 7 or 4),UDim2.new(((i*37)%100)/100,0,1.1,0),Color3.fromRGB(45,150+i%4*20,255));corner(dot,20);dot.ZIndex=4
  local tw=TS:Create(dot,TweenInfo.new(5+i%7,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,-1,false,(i%8)*.5),{Position=UDim2.new(((i*37+11)%100)/100,0,-.1,0),BackgroundTransparency=.6});tw:Play();table.insert(tweens,tw)
 end
 local pulse=frame(ambient,'Pulse',UDim2.new(.65,0,0,2),UDim2.new(-.7,0,.6,0),Color3.fromRGB(60,190,255))
+pulse.ZIndex=4
 local pulseTween=TS:Create(pulse,TweenInfo.new(7,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,-1),{Position=UDim2.new(1.1,0,.3,0)});pulseTween:Play();table.insert(tweens,pulseTween)
-local sidebar=frame(main,'Sidebar',UDim2.new(0,172,1,0),UDim2.new(),Color3.fromRGB(19,27,44))
+local sidebar=frame(main,'Sidebar',UDim2.new(0,172,1,0),UDim2.new(),Color3.fromRGB(19,27,44));sidebar.ZIndex=12
 local title=text(sidebar,'NEXUS',UDim2.fromOffset(140,36),UDim2.fromOffset(20,22),26,Color3.fromRGB(69,146,255));title.Font=Enum.Font.GothamBold
-text(sidebar,'HUB / V4.4 PRO',UDim2.fromOffset(145,22),UDim2.fromOffset(20,61),12)
-local content=frame(main,'Content',UDim2.new(1,-190,1,-32),UDim2.fromOffset(180,16),Color3.fromRGB(14,22,38));content.BackgroundTransparency=.22
+text(sidebar,'HUB / V4.6 PRO',UDim2.fromOffset(145,22),UDim2.fromOffset(20,61),12)
+local content=frame(main,'Content',UDim2.new(1,-190,1,-32),UDim2.fromOffset(180,16),Color3.fromRGB(14,22,38));content.BackgroundTransparency=0;content.ZIndex=12
 local pages,nav={},{}
 local function page(name)
- local f=Instance.new('ScrollingFrame');f.Name=name;f.Size=UDim2.fromScale(1,1);f.BackgroundTransparency=1;f.ScrollBarThickness=4;f.AutomaticCanvasSize=Enum.AutomaticSize.Y;f.CanvasSize=UDim2.new();f.Visible=false;f.Parent=content
+ local f=Instance.new('ScrollingFrame');f.Name=name;f.Size=UDim2.fromScale(1,1);f.BackgroundTransparency=1;f.ScrollBarThickness=4;f.AutomaticCanvasSize=Enum.AutomaticSize.Y;f.CanvasSize=UDim2.new();f.Visible=false;f.ZIndex=13;f.Parent=content
  local lay=Instance.new('UIListLayout');lay.Padding=UDim.new(0,9);lay.SortOrder=Enum.SortOrder.LayoutOrder;lay.Parent=f
  local pad=Instance.new('UIPadding');pad.PaddingTop=UDim.new(0,12);pad.PaddingLeft=UDim.new(0,12);pad.PaddingRight=UDim.new(0,14);pad.PaddingBottom=UDim.new(0,12);pad.Parent=f
  pages[name]=f;return f
 end
 local function header(parent,t)local l=text(parent,t,UDim2.new(1,-15,0,32),UDim2.new(),19);l.Font=Enum.Font.GothamBold;l.LayoutOrder=0 end
 local function toggle(parent,name,key)
- local row=frame(parent,key..'Row',UDim2.new(1,-12,0,58),UDim2.new(),Color3.fromRGB(27,39,59));row.LayoutOrder=#parent:GetChildren()+1
+ local row=frame(parent,key..'Row',UDim2.new(1,-12,0,58),UDim2.new(),Color3.fromRGB(27,39,59))
+ row.LayoutOrder=#parent:GetChildren()+1;row.ZIndex=14
  text(row,name,UDim2.new(1,-130,1,0),UDim2.fromOffset(14,0),15)
- local b=button(row,'',UDim2.fromOffset(95,36),UDim2.new(1,-108,0,11))
- local function refresh()b.Text=S[key] and 'ON' or 'OFF';b.BackgroundColor3=S[key] and Color3.fromRGB(42,105,224) or Color3.fromRGB(42,51,68) end
- refresh();b.MouseButton1Click:Connect(function()S[key]=not S[key];refresh()end)
+ -- Toggle completamente ricostruito: fondo statico, testo separato e area cliccabile trasparente.
+ local track=Instance.new('Frame');track.Name='ToggleTrack';track.Size=UDim2.fromOffset(98,36);track.Position=UDim2.new(1,-112,.5,-18);track.BorderSizePixel=0;track.ZIndex=18;track.Parent=row;corner(track,9)
+ local status=Instance.new('TextLabel');status.Name='Status';status.Size=UDim2.fromScale(1,1);status.BackgroundTransparency=1;status.Font=Enum.Font.GothamBold;status.TextSize=14;status.TextColor3=Color3.fromRGB(255,255,255);status.ZIndex=19;status.Parent=track
+ local hit=Instance.new('TextButton');hit.Name='HitArea';hit.Size=UDim2.fromScale(1,1);hit.BackgroundTransparency=1;hit.Text='';hit.AutoButtonColor=false;hit.ZIndex=20;hit.Parent=track
+ local function refresh()
+  status.Text=S[key] and 'ON' or 'OFF'
+  track.BackgroundColor3=S[key] and Color3.fromRGB(38,117,233) or Color3.fromRGB(49,61,79)
+ end
+ refresh()
+ hit.MouseButton1Click:Connect(function()S[key]=not S[key];refresh()end)
 end
 local function stepper(parent,name,key,step,low,high,fmt)
- local row=frame(parent,key..'Row',UDim2.new(1,-12,0,64),UDim2.new(),Color3.fromRGB(27,39,59));row.LayoutOrder=#parent:GetChildren()+1
+ local row=frame(parent,key..'Row',UDim2.new(1,-12,0,64),UDim2.new(),Color3.fromRGB(27,39,59));row.LayoutOrder=#parent:GetChildren()+1;row.ZIndex=14
  text(row,name,UDim2.fromOffset(180,28),UDim2.fromOffset(14,5),15)
  local value=text(row,'',UDim2.fromOffset(180,22),UDim2.fromOffset(14,35),13)
  local minus=button(row,'-',UDim2.fromOffset(40,34),UDim2.new(1,-100,0,14))
@@ -60,20 +69,20 @@ local function stepper(parent,name,key,step,low,high,fmt)
  plus.MouseButton1Click:Connect(function()S[key]=math.clamp(math.floor((S[key]+step)*100+.5)/100,low,high);refresh()end)
  refresh()
 end
-local home=page('Home');header(home,'NEXUS HUB V4.4')
-local welcome=frame(home,'Welcome',UDim2.new(1,-12,0,110),UDim2.new(),Color3.fromRGB(26,40,65));welcome.LayoutOrder=1
+local home=page('Home');header(home,'NEXUS HUB V4.6')
+local welcome=frame(home,'Welcome',UDim2.new(1,-12,0,110),UDim2.new(),Color3.fromRGB(26,40,65));welcome.LayoutOrder=1;welcome.ZIndex=14
 text(welcome,'Interfaccia animata attiva',UDim2.new(1,-25,0,32),UDim2.fromOffset(16,13),18,Color3.fromRGB(74,158,255))
 text(welcome,'F12: mostra/nascondi  |  Trascina NEXUS',UDim2.new(1,-25,0,32),UDim2.fromOffset(16,54),13)
 local esp=page('ESP');header(esp,'ESP / Visualizzazione')
 for _,x in ipairs({{'ESP','ESP'},{'Box','BoxESP'},{'Skeleton','Skeleton'},{'Names','Names'},{'Distance','Distance'},{'Health','Health'},{'Team Check','TeamCheck'}}) do toggle(esp,x[1],x[2]) end
-local color=button(esp,'Colore: Red',UDim2.new(1,-12,0,42),UDim2.new());color.LayoutOrder=100
+local color=button(esp,'Colore: Red',UDim2.new(1,-12,0,42),UDim2.new());color.LayoutOrder=100;color.ZIndex=16
 local order={'Red','Green','Blue'}
 color.MouseButton1Click:Connect(function()local i=table.find(order,S.Color) or 1;S.Color=order[i%3+1];color.Text='Colore: '..S.Color end)
 local aim=page('Aim');header(aim,'Mira / Impostazioni')
 toggle(aim,'Mira','Aimbot');stepper(aim,'FOV (pixel)','FOV',25,25,600,'%d px');stepper(aim,'Smoothness','Smooth',.05,.05,1,'%.2f')
 local settings=page('Settings');header(settings,'Impostazioni e diagnostica')
 stepper(settings,'Trasparenza','Transparency',.1,0,.7,'%.1f')
-local diagnostic=frame(settings,'Diagnostics',UDim2.new(1,-12,0,200),UDim2.new(),Color3.fromRGB(27,39,59));diagnostic.LayoutOrder=100
+local diagnostic=frame(settings,'Diagnostics',UDim2.new(1,-12,0,200),UDim2.new(),Color3.fromRGB(27,39,59));diagnostic.LayoutOrder=100;diagnostic.ZIndex=14
 local diagnosticText=text(diagnostic,'Diagnostica in attesa...',UDim2.new(1,-20,1,-18),UDim2.fromOffset(10,9),13)
 diagnosticText.TextWrapped=true;diagnosticText.TextYAlignment=Enum.TextYAlignment.Top
 local tabs={'Home','ESP','Aim','Settings'}
@@ -127,9 +136,9 @@ local function buildSkeleton(ch)
 end
 local function getCharacter(p)
  local ch=p.Character
- if ch and ch:IsA('Model') then return ch end
+ if ch and ch:IsA('Model') and ch:IsDescendantOf(workspace) then return ch end
  local candidate=workspace:FindFirstChild(p.Name)
- if candidate and candidate:IsA('Model') then return candidate end
+ if candidate and candidate:IsA('Model') and candidate:FindFirstChildWhichIsA('BasePart') then return candidate end
  return nil
 end
 local function update()
@@ -172,11 +181,11 @@ local function update()
     if S.Distance and root then table.insert(info,math.floor((part.Position-root.Position).Magnitude)..' studs') end
     if S.Health and hum then table.insert(info,'HP '..math.ceil(hum.Health)..'/'..math.ceil(hum.MaxHealth)) end
     m.billboard.Enabled=#info>0;m.label.Text=table.concat(info,' | ')
-    if m.highlight.Parent then created+=1 end
+    if m.highlight.Parent and m.highlight.Enabled then created+=1 end
    end
   end
  end
- diagnosticText.Text=string.format('Giocatori: %d  |  Modelli: %d\nTeste: %d  |  Humanoid: %d\nHighlight presenti: %d\n\n%s',count,loaded,heads,humanoids,created,#issues>0 and table.concat(issues,'\n') or 'Nessuna anomalia rilevata')
+ diagnosticText.Text=string.format('Giocatori: %d  |  Modelli: %d\nTeste: %d  |  Humanoid: %d\nHighlight abilitati: %d\n\n%s',count,loaded,heads,humanoids,created,#issues>0 and table.concat(issues,'\n') or 'Nessuna anomalia rilevata')
 end
 local elapsed=0
 connect(RS.Heartbeat:Connect(function(dt)elapsed+=dt;if elapsed>=.25 then elapsed=0;update() end end))
@@ -209,5 +218,5 @@ _G.NexusCleanup=function()
  for p in pairs(marks) do clear(p) end
  gui:Destroy()
 end
-print('NEXUS HUB V4.4 UI FIX READY')
+print('NEXUS HUB V4.6 TOGGLES REBUILT READY')
 return S
