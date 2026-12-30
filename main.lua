@@ -1,4 +1,4 @@
--- NEXUS HUB V3.3 - test autorizzati; personaggi non caricati non sono rilevabili
+-- NEXUS HUB V3.4 - test autorizzati; personaggi non caricati non sono rilevabili
 local Players=game:GetService('Players')
 local UIS=game:GetService('UserInputService')
 local RS=game:GetService('RunService')
@@ -7,7 +7,7 @@ local me=Players.LocalPlayer
 local pg=me:WaitForChild('PlayerGui')
 if _G.NexusCleanup then pcall(_G.NexusCleanup) end
 local old=pg:FindFirstChild('NEXUS_HUB');if old then old:Destroy()end
-local S={ESP=false,Aimbot=false,Names=true,Distance=true,Health=false,BoxESP=true,Skeleton=false,TeamCheck=false,Color='Red',FOV=120,Smooth=0.32}
+local S={ESP=false,Aimbot=false,Names=true,Distance=true,Health=false,BoxESP=true,Skeleton=false,TeamCheck=false,Color='Red',FOV=180,Smooth=0.52}
 local palette={Red=Color3.fromRGB(255,70,70),Green=Color3.fromRGB(70,240,130),Blue=Color3.fromRGB(70,145,255)}
 local conns,marks={},{}
 local gui=Instance.new('ScreenGui');gui.Name='NEXUS_HUB';gui.ResetOnSpawn=false;gui.DisplayOrder=60;gui.Parent=pg
@@ -19,7 +19,7 @@ local aimPanel=frame('AimSettings',UDim2.fromOffset(265,285),UDim2.new(.5,160,.5
 local function label(parent,txt,y,h,size)
  local l=Instance.new('TextLabel');l.Size=UDim2.new(1,-16,0,h);l.Position=UDim2.fromOffset(8,y);l.BackgroundTransparency=1;l.Text=txt;l.TextColor3=Color3.fromRGB(115,185,255);l.TextSize=size or 17;l.Font=Enum.Font.GothamBold;l.Parent=parent;return l
 end
-local title=label(main,'NEXUS HUB V3.3',8,36,22)
+local title=label(main,'NEXUS HUB V3.4',8,36,22)
 label(main,'F12: mostra/nasconde | trascina il titolo',203,23,11)
 label(espPanel,'ESP SETTINGS',8,36,20);label(aimPanel,'AIM SETTINGS',8,36,20)
 local function button(parent,txt,y)
@@ -35,8 +35,8 @@ end
 toggle(espPanel,'Names','Names',50);toggle(espPanel,'Distance','Distance',96);toggle(espPanel,'Health','Health',142);toggle(espPanel,'Box','BoxESP',188);toggle(espPanel,'Skeleton','Skeleton',234);toggle(espPanel,'Team Check','TeamCheck',280)
 local color=button(espPanel,'Color: Red',326);local colors={'Red','Green','Blue'};local ci=1
 table.insert(conns,color.MouseButton1Click:Connect(function()ci=ci%3+1;S.Color=colors[ci];color.Text='Color: '..S.Color end))
-local fovLabel=label(aimPanel,'FOV: 120 px',48,27,16);local minus=button(aimPanel,'FOV -25',80);local plus=button(aimPanel,'FOV +25',125)
-local smoothLabel=label(aimPanel,'Smooth: 0.32',174,26,16);local smooth=button(aimPanel,'Smooth +0.05',210)
+local fovLabel=label(aimPanel,'FOV: 180 px',48,27,16);local minus=button(aimPanel,'FOV -25',80);local plus=button(aimPanel,'FOV +25',125)
+local smoothLabel=label(aimPanel,'Smooth: 0.52',174,26,16);local smooth=button(aimPanel,'Smooth +0.05',210)
 local function refresh()fovLabel.Text='FOV: '..S.FOV..' px';smoothLabel.Text=string.format('Smooth: %.2f',S.Smooth)end
 table.insert(conns,minus.MouseButton1Click:Connect(function()S.FOV=math.max(25,S.FOV-25);refresh()end))
 table.insert(conns,plus.MouseButton1Click:Connect(function()S.FOV=math.min(600,S.FOV+25);refresh()end))
@@ -91,7 +91,7 @@ local function createSkeleton(ch)
 end
 local function updateESP()
  for _,p in ipairs(Players:GetPlayers())do
-  local ch=p.Character
+  local ch=p.Character or workspace:FindFirstChild(p.Name)
   local part=ch and (ch:FindFirstChild('Head')or ch:FindFirstChild('HumanoidRootPart')or ch:FindFirstChild('UpperTorso')or ch:FindFirstChild('Torso')or ch:FindFirstChildWhichIsA('BasePart'))
   local hum=ch and ch:FindFirstChildOfClass('Humanoid')
   if not(S.ESP and eligible(p)and part and (not hum or hum.Health>0))then clear(p)
@@ -101,7 +101,15 @@ local function updateESP()
     clear(p);m={ch=ch};m.h=Instance.new('Highlight');m.h.Adornee=ch;m.h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop;m.h.FillTransparency=.8;m.h.Parent=gui
     m.g=Instance.new('BillboardGui');m.g.Adornee=part;m.g.AlwaysOnTop=true;m.g.Size=UDim2.fromOffset(220,70);m.g.StudsOffsetWorldSpace=Vector3.new(0,2.5,0);m.g.Parent=gui
     m.l=Instance.new('TextLabel');m.l.Size=UDim2.fromScale(1,1);m.l.BackgroundTransparency=1;m.l.TextStrokeTransparency=.2;m.l.Font=Enum.Font.GothamBold;m.l.TextSize=14;m.l.TextWrapped=true;m.l.Parent=m.g
-    m.skeleton,m.beams=createSkeleton(ch);marks[p]=m
+    m.skeleton,m.beams=createSkeleton(ch);m.skeletonParts=0;marks[p]=m
+   end
+   -- Ricostruisce lo scheletro quando nuove parti dell'avatar vengono caricate.
+   local partCount=0
+   for _,obj in ipairs(ch:GetChildren())do if obj:IsA('BasePart')then partCount=partCount+1 end end
+   if m.skeletonParts~=partCount then
+    for _,item in ipairs(m.skeleton or {})do item:Destroy()end
+    m.skeleton,m.beams=createSkeleton(ch)
+    m.skeletonParts=partCount
    end
    local col=palette[S.Color]or palette.Red;m.h.Enabled=S.BoxESP;m.h.FillColor=col;m.h.OutlineColor=col;m.l.TextColor3=col
    for _,beam in ipairs(m.beams or {})do beam.Enabled=S.Skeleton;beam.Color=ColorSequence.new(col)end
@@ -119,7 +127,7 @@ table.insert(conns,Players.PlayerRemoving:Connect(clear))
 local function nearest(camera)
  local center=camera.ViewportSize/2;local best,dist=nil,S.FOV
  for _,p in ipairs(Players:GetPlayers())do
-  if eligible(p)then local ch=p.Character;local head=ch and ch:FindFirstChild('Head');local hum=ch and ch:FindFirstChildOfClass('Humanoid')
+  if eligible(p)then local ch=p.Character or workspace:FindFirstChild(p.Name);local head=ch and ch:FindFirstChild('Head');local hum=ch and ch:FindFirstChildOfClass('Humanoid')
    if head and hum and hum.Health>0 then local pt,on=camera:WorldToViewportPoint(head.Position)
     if on and pt.Z>0 then local d=(Vector2.new(pt.X,pt.Y)-center).Magnitude;if d<dist then best,dist=head,d end end
    end
@@ -136,5 +144,5 @@ RS:BindToRenderStep(renderName,Enum.RenderPriority.Camera.Value+1,function()
  if lockedHead then local desired=CFrame.lookAt(cam.CFrame.Position,lockedHead.Position);cam.CFrame=cam.CFrame:Lerp(desired,math.clamp(S.Smooth,0,1))end
 end)
 _G.NexusCleanup=function()RS:UnbindFromRenderStep(renderName);for _,c in ipairs(conns)do c:Disconnect()end;for p in pairs(marks)do clear(p)end;gui:Destroy()end
-print('NEXUS HUB V3.3 READY')
+print('NEXUS HUB V3.4 READY')
 return S
