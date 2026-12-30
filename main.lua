@@ -245,6 +245,9 @@ RunService:BindToRenderStep(renderName,Enum.RenderPriority.Camera.Value + 1,func
     local camera = workspace.CurrentCamera
     if not camera then return end
     local head = nearestHead(camera)
+
+    print("NEXUS TARGET:", head and head:GetFullName() or "NESSUNO")
+    
     if head then
         local desired = CFrame.lookAt(camera.CFrame.Position,head.Position)
         camera.CFrame = camera.CFrame:Lerp(desired,math.clamp(settings.Smoothness,0,1))
