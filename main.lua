@@ -1,5 +1,4 @@
--- NEXUS HUB V4 PRO | GUI standalone (nessun cheat eseguito)
--- Integrare le funzioni autorizzate tramite i callback definiti in onChange.
+-- NEXUS HUB V4.1 PRO | Interfaccia animata e funzioni integrate
 local Players=game:GetService('Players')
 local UIS=game:GetService('UserInputService')
 local TweenService=game:GetService('TweenService')
@@ -23,13 +22,27 @@ local function click(parent,text,size,pos)
  return b
 end
 local main=box(gui,'Main',UDim2.fromOffset(720,470),UDim2.new(.5,-360,.5,-235),C.bg)
+-- Sfondo animato: particelle luminose e fasce mobili dietro le pagine.
+local ambient=Instance.new('Frame');ambient.Name='AnimatedBackground';ambient.Size=UDim2.new(1,-180,1,-16);ambient.Position=UDim2.fromOffset(174,8);ambient.BackgroundTransparency=1;ambient.ClipsDescendants=true;ambient.ZIndex=1;ambient.Parent=main
+local ambientGradient=Instance.new('UIGradient');ambientGradient.Color=ColorSequence.new(Color3.fromRGB(10,17,31),Color3.fromRGB(12,31,54));ambientGradient.Rotation=25
+local ambientBase=Instance.new('Frame');ambientBase.Size=UDim2.fromScale(1,1);ambientBase.BackgroundColor3=Color3.fromRGB(13,21,37);ambientBase.BorderSizePixel=0;ambientBase.ZIndex=1;ambientBase.Parent=ambient;ambientGradient.Parent=ambientBase
+local animTweens={}
+for i=1,17 do
+ local dot=Instance.new('Frame');dot.Name='MovingLight'..i;dot.BorderSizePixel=0;dot.Size=UDim2.fromOffset(i%4==0 and 7 or 4,i%4==0 and 7 or 4);dot.BackgroundColor3=i%3==0 and Color3.fromRGB(82,203,255) or Color3.fromRGB(43,112,248);dot.BackgroundTransparency=.35;dot.ZIndex=2;dot.Position=UDim2.new(((i*37)%100)/100,0,1.1,0);dot.Parent=ambient
+ local corner=Instance.new('UICorner');corner.CornerRadius=UDim.new(1,0);corner.Parent=dot
+ local duration=5+(i%6)*1.3
+ local tw=TweenService:Create(dot,TweenInfo.new(duration,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,-1,false,(i%8)*.55),{Position=UDim2.new(((i*37+13)%100)/100,0,-.12,0),BackgroundTransparency=.88});tw:Play();table.insert(animTweens,tw)
+end
+local glow=Instance.new('Frame');glow.Name='MovingGlow';glow.BorderSizePixel=0;glow.BackgroundColor3=Color3.fromRGB(28,82,163);glow.BackgroundTransparency=.87;glow.Size=UDim2.new(.35,0,1,0);glow.Position=UDim2.new(-.4,0,0,0);glow.ZIndex=2;glow.Parent=ambient
+local glowGradient=Instance.new('UIGradient');glowGradient.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.5,.25),NumberSequenceKeypoint.new(1,1)});glowGradient.Parent=glow
+local glowTween=TweenService:Create(glow,TweenInfo.new(9,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,-1),{Position=UDim2.new(1.05,0,0,0)});glowTween:Play();table.insert(animTweens,glowTween)
 local sidebar=box(main,'Sidebar',UDim2.new(0,172,1,0),UDim2.new(),C.side)
 local title=label(sidebar,'NEXUS',UDim2.fromOffset(145,35),UDim2.fromOffset(20,22),26,C.blue);title.Font=Enum.Font.GothamBold
 label(sidebar,'HUB  /  V4 PRO',UDim2.fromOffset(145,22),UDim2.fromOffset(21,59),12,C.muted)
-local content=box(main,'Content',UDim2.new(1,-192,1,-35),UDim2.fromOffset(182,18),C.bg)
+local content=box(main,'Content',UDim2.new(1,-192,1,-35),UDim2.fromOffset(182,18),C.bg);content.BackgroundTransparency=.68;content.ZIndex=3
 local pages={};local nav={};local current='Home'
 local function page(name)
- local f=Instance.new('ScrollingFrame');f.Name=name;f.Size=UDim2.fromScale(1,1);f.BackgroundTransparency=1;f.ScrollBarThickness=3;f.ScrollBarImageColor3=C.blue;f.CanvasSize=UDim2.new();f.AutomaticCanvasSize=Enum.AutomaticSize.Y;f.Visible=false;f.Parent=content
+ local f=Instance.new('ScrollingFrame');f.Name=name;f.Size=UDim2.fromScale(1,1);f.BackgroundTransparency=1;f.ScrollBarThickness=3;f.ScrollBarImageColor3=C.blue;f.CanvasSize=UDim2.new();f.AutomaticCanvasSize=Enum.AutomaticSize.Y;f.Visible=false;f.ZIndex=4;f.Parent=content
  local layout=Instance.new('UIListLayout');layout.Padding=UDim.new(0,10);layout.SortOrder=Enum.SortOrder.LayoutOrder;layout.Parent=f
  local pad=Instance.new('UIPadding');pad.PaddingTop=UDim.new(0,8);pad.PaddingLeft=UDim.new(0,8);pad.PaddingRight=UDim.new(0,10);pad.PaddingBottom=UDim.new(0,12);pad.Parent=f
  pages[name]=f;return f
@@ -197,10 +210,11 @@ end)
 _G.NexusCleanup=function()
  RS:UnbindFromRenderStep(renderName)
  for _,c in ipairs(conns) do c:Disconnect() end
+ for _,tw in ipairs(animTweens) do tw:Cancel() end
  for p in pairs(marks) do clear(p) end
  gui:Destroy()
 end
-print('NEXUS HUB V4 PRO COMPLETO READY')
+print('NEXUS HUB V4.1 PRO ANIMATED READY')
 return state
 
 
