@@ -1,4 +1,4 @@
--- NEXUS HUB V3 - Luau, versione sperimentale per test autorizzati
+-- NEXUS HUB V3.2 - Luau, versione sperimentale per test autorizzati
 local Players = game:GetService('Players')
 local UIS = game:GetService('UserInputService')
 local RS = game:GetService('RunService')
@@ -8,7 +8,7 @@ local pg = me:WaitForChild('PlayerGui')
 if _G.NexusCleanup then pcall(_G.NexusCleanup) end
 local old = pg:FindFirstChild('NEXUS_HUB')
 if old then old:Destroy() end
-local S = {ESP=false,Aimbot=false,Names=true,Distance=true,Health=false,BoxESP=true,Skeleton=false,TeamCheck=true,Color='Red',FOV=120,Smooth=0.15}
+local S = {ESP=false,Aimbot=false,Names=true,Distance=true,Health=false,BoxESP=true,Skeleton=false,TeamCheck=true,Color='Red',FOV=120,Smooth=0.32}
 local palette={Red=Color3.fromRGB(255,70,70),Green=Color3.fromRGB(70,240,130),Blue=Color3.fromRGB(70,145,255)}
 local conns,marks={},{}
 local gui=Instance.new('ScreenGui');gui.Name='NEXUS_HUB';gui.ResetOnSpawn=false;gui.DisplayOrder=60;gui.Parent=pg
@@ -22,8 +22,8 @@ local aimPanel=frame('AimSettings',UDim2.fromOffset(265,285),UDim2.new(0.5,160,0
 local function label(parent,txt,y,h,size)
  local l=Instance.new('TextLabel');l.Size=UDim2.new(1,-16,0,h);l.Position=UDim2.fromOffset(8,y);l.BackgroundTransparency=1;l.Text=txt;l.TextColor3=Color3.fromRGB(115,185,255);l.TextSize=size or 17;l.Font=Enum.Font.GothamBold;l.Parent=parent;return l
 end
-local title=label(main,'NEXUS HUB V3',8,36,22)
-label(main,'SHIFT: mostra/nasconde | trascina il titolo',203,23,11)
+local title=label(main,'NEXUS HUB V3.2',8,36,22)
+label(main,'F12: mostra/nasconde | trascina il titolo',203,23,11)
 label(espPanel,'ESP SETTINGS',8,36,20)
 label(aimPanel,'AIM SETTINGS',8,36,20)
 local function button(parent,txt,y)
@@ -41,7 +41,7 @@ toggle(espPanel,'Names','Names',50);toggle(espPanel,'Distance','Distance',96);to
 local color=button(espPanel,'Color: Red',326);local colors={'Red','Green','Blue'};local ci=1
 table.insert(conns,color.MouseButton1Click:Connect(function()ci=ci%3+1;S.Color=colors[ci];color.Text='Color: '..S.Color end))
 local fovLabel=label(aimPanel,'FOV: 120 px',48,27,16);local minus=button(aimPanel,'FOV -25',80);local plus=button(aimPanel,'FOV +25',125)
-local smoothLabel=label(aimPanel,'Smooth: 0.15',174,26,16);local smooth=button(aimPanel,'Smooth +0.05',210)
+local smoothLabel=label(aimPanel,'Smooth: 0.32',174,26,16);local smooth=button(aimPanel,'Smooth +0.05',210)
 local function refresh()fovLabel.Text='FOV: '..S.FOV..' px';smoothLabel.Text=string.format('Smooth: %.2f',S.Smooth)end
 table.insert(conns,minus.MouseButton1Click:Connect(function()S.FOV=math.max(25,S.FOV-25);refresh()end))
 table.insert(conns,plus.MouseButton1Click:Connect(function()S.FOV=math.min(600,S.FOV+25);refresh()end))
@@ -57,16 +57,16 @@ table.insert(conns,UIS.InputEnded:Connect(function(i)if i.UserInputType==Enum.Us
 table.insert(conns,UIS.InputChanged:Connect(function(i)
  if drag and i.UserInputType==Enum.UserInputType.MouseMovement then local d=i.Position-startMouse;main.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+d.X,startPos.Y.Scale,startPos.Y.Offset+d.Y);espPanel.Position=main.Position+UDim2.fromOffset(310,0);aimPanel.Position=espPanel.Position end
 end))
-local aimHeld=false;local visible=true
+local aimHeld=false;local visible=true;local lockedHead=nil
 table.insert(conns,UIS.InputBegan:Connect(function(i,processed)
- if i.KeyCode==Enum.KeyCode.LeftShift or i.KeyCode==Enum.KeyCode.RightShift then
+ if i.KeyCode==Enum.KeyCode.F12 then
   if processed then return end
   visible=not visible
   if visible then main.Visible=true;main.BackgroundTransparency=1;TS:Create(main,TweenInfo.new(.2),{BackgroundTransparency=0}):Play()
   else espPanel.Visible=false;aimPanel.Visible=false;local t=TS:Create(main,TweenInfo.new(.2),{BackgroundTransparency=1});t:Play();local c;c=t.Completed:Connect(function()c:Disconnect();if not visible then main.Visible=false end end) end
  elseif i.UserInputType==Enum.UserInputType.MouseButton2 and not processed then aimHeld=true end
 end))
-table.insert(conns,UIS.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton2 then aimHeld=false end end))
+table.insert(conns,UIS.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton2 then aimHeld=false;lockedHead=nil end end))
 local function eligible(p)
  if p==me then return false end
  return not(S.TeamCheck and not me.Neutral and not p.Neutral and p.Team==me.Team)
@@ -157,9 +157,14 @@ local renderName='NexusHubV3Aim'
 RS:BindToRenderStep(renderName,Enum.RenderPriority.Camera.Value+1,function()
  if not(S.Aimbot and aimHeld)then return end
  local cam=workspace.CurrentCamera;if not cam then return end
- local head=nearest(cam)
- if head then local desired=CFrame.lookAt(cam.CFrame.Position,head.Position);cam.CFrame=cam.CFrame:Lerp(desired,math.clamp(S.Smooth,0,1))end
+ -- Mantiene lo stesso bersaglio durante la pressione, evitando cambi improvvisi.
+ if lockedHead and (not lockedHead.Parent or not lockedHead:IsDescendantOf(workspace)) then lockedHead=nil end
+ if not lockedHead then lockedHead=nearest(cam) end
+ if lockedHead then
+  local desired=CFrame.lookAt(cam.CFrame.Position,lockedHead.Position)
+  cam.CFrame=cam.CFrame:Lerp(desired,math.clamp(S.Smooth,0,1))
+ end
 end)
 _G.NexusCleanup=function()RS:UnbindFromRenderStep(renderName);for _,c in ipairs(conns)do c:Disconnect()end;for p in pairs(marks)do clear(p)end;gui:Destroy()end
-print('NEXUS HUB V3.1 READY')
+print('NEXUS HUB V3.2 READY')
 return S
