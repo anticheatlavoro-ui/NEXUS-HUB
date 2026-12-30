@@ -51,10 +51,14 @@ local function CreateButton(text, y)
     Button.Size = UDim2.new(0, 240, 0, 45)
     Button.Position = UDim2.new(0, 20, 0, y)
     Button.BackgroundColor3 = Color3.fromRGB(30, 90, 255)
-    Button.TextColor3 = Color3.new(1, 1, 1)
-    Button.TextSize = 17
-    Button.Font = Enum.Font.GothamBold
-    Button.Text = text
+   Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+Button.TextTransparency = 0
+Button.TextStrokeTransparency = 0
+Button.TextSize = 18
+Button.TextScaled = false
+Button.Font = Enum.Font.GothamBold
+Button.Text = text
+Button.ZIndex = 10
     Button.Parent = Frame
 
     local Corner = Instance.new("UICorner")
