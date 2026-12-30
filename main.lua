@@ -29,7 +29,7 @@ GUI.Parent = Player:WaitForChild("PlayerGui")
 
 local Frame = Instance.new("Frame")
 Frame.Size = UDim2.new(0, 280, 0, 200)
-Frame.Position = UDim2.new(0.5, -140, 0.5, -100)s
+Frame.Position = UDim2.new(0.5, -140, 0.5, -100)
 Frame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
 Frame.Parent = GUI
 
