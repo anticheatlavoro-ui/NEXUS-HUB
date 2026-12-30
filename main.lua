@@ -1,75 +1,108 @@
--- NEXUS HUB V3.5 - test autorizzati; personaggi non caricati non sono rilevabili
+-- NEXUS HUB V4 PRO | GUI standalone (nessun cheat eseguito)
+-- Integrare le funzioni autorizzate tramite i callback definiti in onChange.
 local Players=game:GetService('Players')
 local UIS=game:GetService('UserInputService')
-local RS=game:GetService('RunService')
-local TS=game:GetService('TweenService')
-local me=Players.LocalPlayer
-local pg=me:WaitForChild('PlayerGui')
+local TweenService=game:GetService('TweenService')
+local pg=Players.LocalPlayer:WaitForChild('PlayerGui')
 if _G.NexusCleanup then pcall(_G.NexusCleanup) end
-local old=pg:FindFirstChild('NEXUS_HUB');if old then old:Destroy()end
-local S={ESP=false,Aimbot=false,Names=true,Distance=true,Health=false,BoxESP=true,Skeleton=false,TeamCheck=false,Color='Red',FOV=180,Smooth=0.52}
-local palette={Red=Color3.fromRGB(255,70,70),Green=Color3.fromRGB(70,240,130),Blue=Color3.fromRGB(70,145,255)}
-local conns,marks={},{}
-local gui=Instance.new('ScreenGui');gui.Name='NEXUS_HUB';gui.ResetOnSpawn=false;gui.DisplayOrder=60;gui.Parent=pg
-local function round(x)local c=Instance.new('UICorner');c.CornerRadius=UDim.new(0,9);c.Parent=x end
-local function frame(name,size,pos)local f=Instance.new('Frame');f.Name=name;f.Size=size;f.Position=pos;f.BackgroundColor3=Color3.fromRGB(17,20,30);f.BorderSizePixel=0;f.Parent=gui;round(f);return f end
-local main=frame('Main',UDim2.fromOffset(300,235),UDim2.new(.5,-150,.5,-118))
-local espPanel=frame('ESPSettings',UDim2.fromOffset(265,398),UDim2.new(.5,160,.5,-118));espPanel.Visible=false
-local aimPanel=frame('AimSettings',UDim2.fromOffset(265,285),UDim2.new(.5,160,.5,-118));aimPanel.Visible=false
-local function label(parent,txt,y,h,size)
- local l=Instance.new('TextLabel');l.Size=UDim2.new(1,-16,0,h);l.Position=UDim2.fromOffset(8,y);l.BackgroundTransparency=1;l.Text=txt;l.TextColor3=Color3.fromRGB(115,185,255);l.TextSize=size or 17;l.Font=Enum.Font.GothamBold;l.Parent=parent;return l
+local old=pg:FindFirstChild('NEXUS_V4_GUI');if old then old:Destroy()end
+local gui=Instance.new('ScreenGui');gui.Name='NEXUS_V4_GUI';gui.ResetOnSpawn=false;gui.DisplayOrder=80;gui.Parent=pg
+local C={bg=Color3.fromRGB(13,17,27),side=Color3.fromRGB(19,25,39),card=Color3.fromRGB(27,35,53),blue=Color3.fromRGB(48,118,255),text=Color3.fromRGB(237,243,255),muted=Color3.fromRGB(145,162,192)}
+local state={ESP=false,Aimbot=false,Names=true,Distance=true,Health=false,BoxESP=true,Skeleton=false,TeamCheck=false,FOV=180,Smooth=0.52,Color='Red',Transparency=0}
+local onChange=function() end
+local function round(obj,r)local c=Instance.new('UICorner');c.CornerRadius=UDim.new(0,r or 10);c.Parent=obj end
+local function box(parent,name,size,pos,color)
+ local f=Instance.new('Frame');f.Name=name;f.Size=size;f.Position=pos;f.BorderSizePixel=0;f.BackgroundColor3=color;f.Parent=parent;round(f);return f
 end
-local title=label(main,'NEXUS HUB V3.5',8,36,22)
-label(main,'F12: mostra/nasconde | trascina il titolo',203,23,11)
-label(espPanel,'ESP SETTINGS',8,36,20);label(aimPanel,'AIM SETTINGS',8,36,20)
-local function button(parent,txt,y)
- local b=Instance.new('TextButton');b.Size=UDim2.new(1,-28,0,39);b.Position=UDim2.fromOffset(14,y);b.BackgroundColor3=Color3.fromRGB(32,93,225);b.Text=txt;b.TextColor3=Color3.new(1,1,1);b.Font=Enum.Font.GothamBold;b.TextSize=17;b.Parent=parent;round(b)
- local l=Instance.new('TextLabel');l.Name='ButtonLabel';l.Size=UDim2.fromScale(1,1);l.BackgroundTransparency=1;l.Text=txt;l.TextColor3=Color3.new(1,1,1);l.Font=Enum.Font.GothamBold;l.TextSize=17;l.ZIndex=b.ZIndex+1;l.Active=false;l.Selectable=false;l.Parent=b
- table.insert(conns,b:GetPropertyChangedSignal('Text'):Connect(function()l.Text=b.Text end));return b
+local function label(parent,text,size,pos,fontSize,color)
+ local l=Instance.new('TextLabel');l.BackgroundTransparency=1;l.Size=size;l.Position=pos;l.Text=text;l.TextColor3=color or C.text;l.TextSize=fontSize or 15;l.Font=Enum.Font.Gotham;l.TextXAlignment=Enum.TextXAlignment.Left;l.Parent=parent;return l
 end
-local eb=button(main,'ESP: OFF',52);local ab=button(main,'AIMBOT: OFF',101);local opts=button(main,'IMPOSTAZIONI AIM',150)
-local function toggle(parent,name,key,y)
- local b=button(parent,'',y);local function refresh()b.Text=name..(S[key] and ': ON' or ': OFF')end
- refresh();table.insert(conns,b.MouseButton1Click:Connect(function()S[key]=not S[key];refresh()end))
+local function click(parent,text,size,pos)
+ local b=Instance.new('TextButton');b.Size=size;b.Position=pos;b.Text=text;b.TextColor3=C.text;b.TextSize=15;b.Font=Enum.Font.GothamBold;b.BackgroundColor3=C.card;b.BorderSizePixel=0;b.Parent=parent;round(b,8)
+ local stroke=Instance.new('UIStroke');stroke.Color=C.blue;stroke.Transparency=.7;stroke.Parent=b
+ return b
 end
-toggle(espPanel,'Names','Names',50);toggle(espPanel,'Distance','Distance',96);toggle(espPanel,'Health','Health',142);toggle(espPanel,'Box','BoxESP',188);toggle(espPanel,'Skeleton','Skeleton',234);toggle(espPanel,'Team Check','TeamCheck',280)
-local color=button(espPanel,'Color: Red',326);local colors={'Red','Green','Blue'};local ci=1
-table.insert(conns,color.MouseButton1Click:Connect(function()ci=ci%3+1;S.Color=colors[ci];color.Text='Color: '..S.Color end))
-local fovLabel=label(aimPanel,'FOV: 180 px',48,27,16);local minus=button(aimPanel,'FOV -25',80);local plus=button(aimPanel,'FOV +25',125)
-local smoothLabel=label(aimPanel,'Smooth: 0.52',174,26,16);local smooth=button(aimPanel,'Smooth +0.05',210)
-local function refresh()fovLabel.Text='FOV: '..S.FOV..' px';smoothLabel.Text=string.format('Smooth: %.2f',S.Smooth)end
-table.insert(conns,minus.MouseButton1Click:Connect(function()S.FOV=math.max(25,S.FOV-25);refresh()end))
-table.insert(conns,plus.MouseButton1Click:Connect(function()S.FOV=math.min(600,S.FOV+25);refresh()end))
-table.insert(conns,smooth.MouseButton1Click:Connect(function()S.Smooth=S.Smooth+.05;if S.Smooth>1 then S.Smooth=.05 end;refresh()end))
-table.insert(conns,eb.MouseButton1Click:Connect(function()S.ESP=not S.ESP;eb.Text=S.ESP and 'ESP: ON' or 'ESP: OFF'end))
-table.insert(conns,ab.MouseButton1Click:Connect(function()S.Aimbot=not S.Aimbot;ab.Text=S.Aimbot and 'AIMBOT: ON' or 'AIMBOT: OFF'end))
-table.insert(conns,eb.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton2 then espPanel.Visible=not espPanel.Visible;aimPanel.Visible=false end end))
-table.insert(conns,opts.MouseButton1Click:Connect(function()aimPanel.Visible=not aimPanel.Visible;espPanel.Visible=false end))
-local drag=false;local startMouse,startPos
+local main=box(gui,'Main',UDim2.fromOffset(720,470),UDim2.new(.5,-360,.5,-235),C.bg)
+local sidebar=box(main,'Sidebar',UDim2.new(0,172,1,0),UDim2.new(),C.side)
+local title=label(sidebar,'NEXUS',UDim2.fromOffset(145,35),UDim2.fromOffset(20,22),26,C.blue);title.Font=Enum.Font.GothamBold
+label(sidebar,'HUB  /  V4 PRO',UDim2.fromOffset(145,22),UDim2.fromOffset(21,59),12,C.muted)
+local content=box(main,'Content',UDim2.new(1,-192,1,-35),UDim2.fromOffset(182,18),C.bg)
+local pages={};local nav={};local current='Home'
+local function page(name)
+ local f=Instance.new('ScrollingFrame');f.Name=name;f.Size=UDim2.fromScale(1,1);f.BackgroundTransparency=1;f.ScrollBarThickness=3;f.ScrollBarImageColor3=C.blue;f.CanvasSize=UDim2.new();f.AutomaticCanvasSize=Enum.AutomaticSize.Y;f.Visible=false;f.Parent=content
+ local layout=Instance.new('UIListLayout');layout.Padding=UDim.new(0,10);layout.SortOrder=Enum.SortOrder.LayoutOrder;layout.Parent=f
+ local pad=Instance.new('UIPadding');pad.PaddingTop=UDim.new(0,8);pad.PaddingLeft=UDim.new(0,8);pad.PaddingRight=UDim.new(0,10);pad.PaddingBottom=UDim.new(0,12);pad.Parent=f
+ pages[name]=f;return f
+end
+local function section(parent,titleText)
+ local t=label(parent,titleText,UDim2.new(1,-12,0,30),UDim2.new(),19,C.text);t.Font=Enum.Font.GothamBold;return t
+end
+local function row(parent,titleText,subtitle,key)
+ local f=box(parent,key..'Row',UDim2.new(1,-10,0,60),UDim2.new(),C.card)
+ label(f,titleText,UDim2.new(1,-135,0,23),UDim2.fromOffset(14,8),15,C.text)
+ label(f,subtitle,UDim2.new(1,-135,0,20),UDim2.fromOffset(14,32),11,C.muted)
+ local b=click(f,'',UDim2.fromOffset(95,35),UDim2.new(1,-108,0,12))
+ local function refresh()b.Text=state[key] and 'ON' or 'OFF';b.BackgroundColor3=state[key] and C.blue or C.side end
+ refresh();b.MouseButton1Click:Connect(function()state[key]=not state[key];refresh();onChange(key,state[key])end)
+end
+local function stepper(parent,name,key,step,low,high,format)
+ local f=box(parent,key..'Row',UDim2.new(1,-10,0,66),UDim2.new(),C.card)
+ label(f,name,UDim2.fromOffset(180,25),UDim2.fromOffset(14,8),15,C.text)
+ local val=label(f,'',UDim2.fromOffset(130,24),UDim2.fromOffset(14,34),13,C.muted)
+ local minus=click(f,'-',UDim2.fromOffset(42,37),UDim2.new(1,-102,0,15));local plus=click(f,'+',UDim2.fromOffset(42,37),UDim2.new(1,-54,0,15))
+ local function refresh()val.Text=string.format(format or '%d',state[key])end
+ local function change(n)state[key]=math.clamp(math.floor((state[key]+n)*100+.5)/100,low,high);refresh();if key=='Transparency' then main.BackgroundTransparency=state[key] end;onChange(key,state[key])end
+ minus.MouseButton1Click:Connect(function()change(-step)end);plus.MouseButton1Click:Connect(function()change(step)end);refresh()
+end
+local home=page('Home');section(home,'Benvenuto in NEXUS HUB V4')
+local info=box(home,'Welcome',UDim2.new(1,-10,0,100),UDim2.new(),C.card)
+label(info,'Interfaccia pronta',UDim2.new(1,-28,0,30),UDim2.fromOffset(16,14),19,C.blue)
+label(info,'F12 per aprire/chiudere. Trascina il titolo per spostare.',UDim2.new(1,-28,0,40),UDim2.fromOffset(16,48),13,C.muted)
+local esp=page('ESP');section(esp,'ESP / Visualizzazione')
+row(esp,'ESP','Attivazione generale','ESP');row(esp,'Box','Contorno personaggi','BoxESP');row(esp,'Skeleton','Scheletro R6 / R15','Skeleton');row(esp,'Names','Nomi dei giocatori','Names');row(esp,'Distance','Distanza in stud','Distance');row(esp,'Health','Salute disponibile','Health');row(esp,'Team Check','Filtra i compagni','TeamCheck')
+local colorButton=click(esp,'Colore ESP: Red',UDim2.new(1,-10,0,40),UDim2.new())
+local colors={'Red','Green','Blue'}
+colorButton.MouseButton1Click:Connect(function() local i=table.find(colors,state.Color) or 1;state.Color=colors[i%#colors+1];colorButton.Text='Colore ESP: '..state.Color end)
+local aim=page('Aim');section(aim,'Aim / Impostazioni')
+row(aim,'Aim','Attivazione generale','Aimbot');stepper(aim,'FOV (pixel)','FOV',25,25,600,'%d px');stepper(aim,'Smoothness','Smooth',.05,.05,1,'%.2f')
+local settings=page('Settings');section(settings,'Aspetto e controlli')
+stepper(settings,'Trasparenza pannello','Transparency',.1,0,.7,'%.1f')
+local reset=click(settings,'Ripristina impostazioni UI',UDim2.new(1,-10,0,45),UDim2.new())
+reset.MouseButton1Click:Connect(function()state.Transparency=0;main.BackgroundTransparency=0;onChange('Transparency',0)end)
+local names={'Home','ESP','Aim','Settings'}
+for i,name in ipairs(names)do
+ local b=click(sidebar,name,UDim2.fromOffset(140,43),UDim2.fromOffset(16,115+(i-1)*56));nav[name]=b
+ b.MouseButton1Click:Connect(function()
+  current=name
+  for k,p in pairs(pages)do p.Visible=(k==name)end
+  for k,n in pairs(nav)do n.BackgroundColor3=(k==name) and C.blue or C.card end
+ end)
+end
+pages.Home.Visible=true;nav.Home.BackgroundColor3=C.blue
+local drag=false;local mouseStart,positionStart
 title.Active=true
-table.insert(conns,title.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 then drag=true;startMouse=i.Position;startPos=main.Position end end))
-table.insert(conns,UIS.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 then drag=false end end))
-table.insert(conns,UIS.InputChanged:Connect(function(i)
- if drag and i.UserInputType==Enum.UserInputType.MouseMovement then local d=i.Position-startMouse;main.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+d.X,startPos.Y.Scale,startPos.Y.Offset+d.Y);espPanel.Position=main.Position+UDim2.fromOffset(310,0);aimPanel.Position=espPanel.Position end
-end))
-local aimHeld=false;local visible=true;local lockedHead=nil
-table.insert(conns,UIS.InputBegan:Connect(function(i,processed)
- if i.KeyCode==Enum.KeyCode.F12 then
-  if processed then return end
-  visible=not visible
-  if visible then main.Visible=true;main.BackgroundTransparency=1;TS:Create(main,TweenInfo.new(.2),{BackgroundTransparency=0}):Play()
-  else espPanel.Visible=false;aimPanel.Visible=false;local t=TS:Create(main,TweenInfo.new(.2),{BackgroundTransparency=1});t:Play();local c;c=t.Completed:Connect(function()c:Disconnect();if not visible then main.Visible=false end end)end
- elseif i.UserInputType==Enum.UserInputType.MouseButton2 and not processed then aimHeld=true end
-end))
-table.insert(conns,UIS.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton2 then aimHeld=false;lockedHead=nil end end))
+title.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 then drag=true;mouseStart=i.Position;positionStart=main.Position end end)
+UIS.InputChanged:Connect(function(i)if drag and i.UserInputType==Enum.UserInputType.MouseMovement then local d=i.Position-mouseStart;main.Position=UDim2.new(positionStart.X.Scale,positionStart.X.Offset+d.X,positionStart.Y.Scale,positionStart.Y.Offset+d.Y)end end)
+UIS.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 then drag=false end end)
+local showing=true
+UIS.InputBegan:Connect(function(i,processed)
+ if processed or i.KeyCode~=Enum.KeyCode.F12 then return end
+ showing=not showing
+ if showing then main.Visible=true;main.BackgroundTransparency=1;TweenService:Create(main,TweenInfo.new(.22),{BackgroundTransparency=state.Transparency}):Play()
+ else local t=TweenService:Create(main,TweenInfo.new(.18),{BackgroundTransparency=1});t:Play();t.Completed:Once(function()if not showing then main.Visible=false end end)end
+end)
+local RS=game:GetService('RunService')
+local me=Players.LocalPlayer
+local conns,marks={},{}
+local palette={Red=Color3.fromRGB(255,70,70),Green=Color3.fromRGB(70,240,130),Blue=Color3.fromRGB(70,145,255)}
 local function eligible(p)
- if p==me then return false end
- return not(S.TeamCheck and not me.Neutral and not p.Neutral and p.Team==me.Team)
+ return p~=me and not(state.TeamCheck and not me.Neutral and not p.Neutral and p.Team==me.Team)
 end
 local function clear(p)
  local m=marks[p];if not m then return end
- if m.h then m.h:Destroy()end;if m.g then m.g:Destroy()end
- if m.skeleton then for _,item in ipairs(m.skeleton)do item:Destroy()end end
+ if m.h then m.h:Destroy() end
+ if m.g then m.g:Destroy() end
+ for _,v in ipairs(m.skeleton or {}) do v:Destroy() end
  marks[p]=nil
 end
 local r15={{'Head','UpperTorso'},{'UpperTorso','LowerTorso'},{'UpperTorso','LeftUpperArm'},{'LeftUpperArm','LeftLowerArm'},{'LeftLowerArm','LeftHand'},{'UpperTorso','RightUpperArm'},{'RightUpperArm','RightLowerArm'},{'RightLowerArm','RightHand'},{'LowerTorso','LeftUpperLeg'},{'LeftUpperLeg','LeftLowerLeg'},{'LeftLowerLeg','LeftFoot'},{'LowerTorso','RightUpperLeg'},{'RightUpperLeg','RightLowerLeg'},{'RightLowerLeg','RightFoot'}}
@@ -77,12 +110,12 @@ local r6={{'Head','Torso'},{'Torso','Left Arm'},{'Torso','Right Arm'},{'Torso','
 local function createSkeleton(ch)
  local items,beams,attachments={},{},{}
  local function attach(part)
-  if attachments[part]then return attachments[part]end
+  if attachments[part] then return attachments[part] end
   local a=Instance.new('Attachment');a.Name='NexusSkeletonPoint';a.Parent=part;attachments[part]=a;table.insert(items,a);return a
  end
- for _,pair in ipairs(ch:FindFirstChild('UpperTorso')and r15 or r6)do
-  local a=ch:FindFirstChild(pair[1]);local b=ch:FindFirstChild(pair[2])
-  if a and b and a:IsA('BasePart')and b:IsA('BasePart')then
+ for _,pair in ipairs(ch:FindFirstChild('UpperTorso') and r15 or r6) do
+  local a,b=ch:FindFirstChild(pair[1]),ch:FindFirstChild(pair[2])
+  if a and b and a:IsA('BasePart') and b:IsA('BasePart') then
    local beam=Instance.new('Beam');beam.Name='NexusSkeletonLine';beam.Attachment0=attach(a);beam.Attachment1=attach(b);beam.FaceCamera=true;beam.Width0=.065;beam.Width1=.065;beam.LightEmission=1;beam.Transparency=NumberSequence.new(0);beam.Parent=ch
    table.insert(items,beam);table.insert(beams,beam)
   end
@@ -90,50 +123,56 @@ local function createSkeleton(ch)
  return items,beams
 end
 local function updateESP()
- for _,p in ipairs(Players:GetPlayers())do
+ for _,p in ipairs(Players:GetPlayers()) do
   local ch=p.Character or workspace:FindFirstChild(p.Name)
-  local part=ch and (ch:FindFirstChild('Head')or ch:FindFirstChild('HumanoidRootPart')or ch:FindFirstChild('UpperTorso')or ch:FindFirstChild('Torso')or ch:FindFirstChildWhichIsA('BasePart'))
+  local part=ch and (ch:FindFirstChild('Head') or ch:FindFirstChild('HumanoidRootPart') or ch:FindFirstChild('UpperTorso') or ch:FindFirstChild('Torso') or ch:FindFirstChildWhichIsA('BasePart'))
   local hum=ch and ch:FindFirstChildOfClass('Humanoid')
-  if not(S.ESP and eligible(p)and part and (not hum or hum.Health>0))then clear(p)
+  if not(state.ESP and eligible(p) and part and (not hum or hum.Health>0)) then clear(p)
   else
    local m=marks[p]
    if not m or m.ch~=ch then
-    clear(p);m={ch=ch};m.h=Instance.new('Highlight');m.h.Adornee=ch;m.h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop;m.h.FillTransparency=.8;m.h.Parent=gui
+    clear(p);m={ch=ch}
+    m.h=Instance.new('Highlight');m.h.Adornee=ch;m.h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop;m.h.FillTransparency=.8;m.h.Parent=gui
     m.g=Instance.new('BillboardGui');m.g.Adornee=part;m.g.AlwaysOnTop=true;m.g.Size=UDim2.fromOffset(220,70);m.g.StudsOffsetWorldSpace=Vector3.new(0,2.5,0);m.g.Parent=gui
     m.l=Instance.new('TextLabel');m.l.Size=UDim2.fromScale(1,1);m.l.BackgroundTransparency=1;m.l.TextStrokeTransparency=.2;m.l.Font=Enum.Font.GothamBold;m.l.TextSize=14;m.l.TextWrapped=true;m.l.Parent=m.g
-    m.skeleton,m.beams=createSkeleton(ch);m.skeletonParts=0;marks[p]=m
+    m.skeleton,m.beams=createSkeleton(ch);m.skeletonParts=-1;marks[p]=m
    end
-   -- Ricostruisce lo scheletro quando nuove parti dell'avatar vengono caricate.
-   local partCount=0
-   for _,obj in ipairs(ch:GetChildren())do if obj:IsA('BasePart')then partCount=partCount+1 end end
-   if m.skeletonParts~=partCount then
-    for _,item in ipairs(m.skeleton or {})do item:Destroy()end
-    m.skeleton,m.beams=createSkeleton(ch)
-    m.skeletonParts=partCount
+   local count=0
+   for _,obj in ipairs(ch:GetChildren()) do if obj:IsA('BasePart') then count=count+1 end end
+   if m.skeletonParts~=count then
+    for _,item in ipairs(m.skeleton or {}) do item:Destroy() end
+    m.skeleton,m.beams=createSkeleton(ch);m.skeletonParts=count
    end
-   local col=palette[S.Color]or palette.Red;m.h.Enabled=S.BoxESP;m.h.FillColor=col;m.h.OutlineColor=col;m.l.TextColor3=col
-   for _,beam in ipairs(m.beams or {})do beam.Enabled=S.Skeleton;beam.Color=ColorSequence.new(col)end
-   local info={};if S.Names then table.insert(info,p.DisplayName)end
+   local col=palette[state.Color] or palette.Red
+   m.h.Enabled=state.BoxESP;m.h.FillColor=col;m.h.OutlineColor=col;m.l.TextColor3=col
+   for _,beam in ipairs(m.beams or {}) do beam.Enabled=state.Skeleton;beam.Color=ColorSequence.new(col) end
+   local info={}
+   if state.Names then table.insert(info,p.DisplayName) end
    local root=me.Character and me.Character:FindFirstChild('HumanoidRootPart')
-   if S.Distance and root then table.insert(info,math.floor((part.Position-root.Position).Magnitude)..' studs')end
-   if S.Health and hum then table.insert(info,'HP '..math.ceil(hum.Health)..'/'..math.ceil(hum.MaxHealth))end
+   if state.Distance and root then table.insert(info,math.floor((part.Position-root.Position).Magnitude)..' studs') end
+   if state.Health and hum then table.insert(info,'HP '..math.ceil(hum.Health)..'/'..math.ceil(hum.MaxHealth)) end
    m.g.Enabled=#info>0;m.l.Text=table.concat(info,' | ')
   end
  end
 end
 local elapsed=0
-table.insert(conns,RS.Heartbeat:Connect(function(dt)elapsed=elapsed+dt;if elapsed>=.2 then elapsed=0;updateESP()end end))
+table.insert(conns,RS.Heartbeat:Connect(function(dt)elapsed=elapsed+dt;if elapsed>=.2 then elapsed=0;updateESP() end end))
 table.insert(conns,Players.PlayerRemoving:Connect(clear))
--- Bersagli indipendenti dall'ESP: non legge marks o S.ESP.
+local aimHeld=false;local lockedHead=nil
+table.insert(conns,UIS.InputBegan:Connect(function(i,processed)
+ if not processed and i.UserInputType==Enum.UserInputType.MouseButton2 then aimHeld=true end
+end))
+table.insert(conns,UIS.InputEnded:Connect(function(i)
+ if i.UserInputType==Enum.UserInputType.MouseButton2 then aimHeld=false;lockedHead=nil end
+end))
 local function nearest(camera)
- local center=camera.ViewportSize/2
- local best,dist=nil,S.FOV
- for _,p in ipairs(Players:GetPlayers())do
-  if eligible(p)then
+ local center=camera.ViewportSize/2;local best,dist=nil,state.FOV
+ for _,p in ipairs(Players:GetPlayers()) do
+  if eligible(p) then
    local ch=p.Character or workspace:FindFirstChild(p.Name)
-   local head=ch and ch:FindFirstChild('Head',true)
+   local head=ch and ch:FindFirstChild('Head')
    local hum=ch and ch:FindFirstChildOfClass('Humanoid')
-   if head and head:IsA('BasePart') and (not hum or hum.Health>0)then
+   if head and head:IsA('BasePart') and (not hum or hum.Health>0) then
     local pt,on=camera:WorldToViewportPoint(head.Position)
     if on and pt.Z>0 then
      local d=(Vector2.new(pt.X,pt.Y)-center).Magnitude
@@ -144,14 +183,24 @@ local function nearest(camera)
  end
  return best
 end
-local renderName='NexusHubV3Aim'
+local renderName='NexusHubV4Aim'
 RS:BindToRenderStep(renderName,Enum.RenderPriority.Camera.Value+1,function()
- if not(S.Aimbot and aimHeld)then return end
+ if not(state.Aimbot and aimHeld) then return end
  local cam=workspace.CurrentCamera;if not cam then return end
- if lockedHead and (not lockedHead.Parent or not lockedHead:IsDescendantOf(workspace))then lockedHead=nil end
- if not lockedHead then lockedHead=nearest(cam)end
- if lockedHead then local desired=CFrame.lookAt(cam.CFrame.Position,lockedHead.Position);cam.CFrame=cam.CFrame:Lerp(desired,math.clamp(S.Smooth,0,1))end
+ if lockedHead and (not lockedHead.Parent or not lockedHead:IsDescendantOf(workspace)) then lockedHead=nil end
+ if not lockedHead then lockedHead=nearest(cam) end
+ if lockedHead then
+  local desired=CFrame.lookAt(cam.CFrame.Position,lockedHead.Position)
+  cam.CFrame=cam.CFrame:Lerp(desired,math.clamp(state.Smooth,0,1))
+ end
 end)
-_G.NexusCleanup=function()RS:UnbindFromRenderStep(renderName);for _,c in ipairs(conns)do c:Disconnect()end;for p in pairs(marks)do clear(p)end;gui:Destroy()end
-print('NEXUS HUB V3.5 READY')
-return S
+_G.NexusCleanup=function()
+ RS:UnbindFromRenderStep(renderName)
+ for _,c in ipairs(conns) do c:Disconnect() end
+ for p in pairs(marks) do clear(p) end
+ gui:Destroy()
+end
+print('NEXUS HUB V4 PRO COMPLETO READY')
+return state
+
+
