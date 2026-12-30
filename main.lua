@@ -1,4 +1,4 @@
--- NEXUS HUB V4.6 | UI animata + diagnostica + visualizzazione e mira
+-- NEXUS HUB V4.7 | UI animata + diagnostica + visualizzazione e mira
 -- Per test autorizzati. Non recupera modelli non replicati al client.
 local Players=game:GetService('Players')
 local UIS=game:GetService('UserInputService')
@@ -14,13 +14,13 @@ local conns,marks,tweens={},{},{}
 local gui=Instance.new('ScreenGui');gui.Name='NEXUS_V4_GUI';gui.ResetOnSpawn=false;gui.DisplayOrder=80;gui.ZIndexBehavior=Enum.ZIndexBehavior.Global;gui.Parent=pg
 local function corner(x,r)local c=Instance.new('UICorner');c.CornerRadius=UDim.new(0,r or 10);c.Parent=x end
 local function frame(parent,name,size,pos,color)
- local f=Instance.new('Frame');f.Name=name;f.Size=size;f.Position=pos;f.BackgroundColor3=color;f.BorderSizePixel=0;f.ZIndex=parent.ZIndex+1;f.Parent=parent;corner(f);return f
+ local f=Instance.new('Frame');f.Name=name;f.Size=size;f.Position=pos;f.BackgroundColor3=color;f.BorderSizePixel=0;f.ZIndex=(parent:IsA('GuiObject') and parent.ZIndex or 1)+1;f.Parent=parent;corner(f);return f
 end
 local function text(parent,t,size,pos,px,color)
- local l=Instance.new('TextLabel');l.Size=size;l.Position=pos;l.BackgroundTransparency=1;l.Text=t;l.TextColor3=color or Color3.fromRGB(232,241,255);l.TextSize=px or 15;l.Font=Enum.Font.Gotham;l.ZIndex=parent.ZIndex+2;l.TextXAlignment=Enum.TextXAlignment.Left;l.Parent=parent;return l
+ local l=Instance.new('TextLabel');l.Size=size;l.Position=pos;l.BackgroundTransparency=1;l.Text=t;l.TextColor3=color or Color3.fromRGB(232,241,255);l.TextSize=px or 15;l.Font=Enum.Font.Gotham;l.ZIndex=(parent:IsA('GuiObject') and parent.ZIndex or 1)+2;l.TextXAlignment=Enum.TextXAlignment.Left;l.Parent=parent;return l
 end
 local function button(parent,t,size,pos)
- local b=Instance.new('TextButton');b.Size=size;b.Position=pos;b.Text=t;b.TextColor3=Color3.fromRGB(239,246,255);b.TextSize=14;b.Font=Enum.Font.GothamBold;b.ZIndex=parent.ZIndex+3;b.BackgroundColor3=Color3.fromRGB(29,43,68);b.BorderSizePixel=0;b.Parent=parent;corner(b,8);return b
+ local b=Instance.new('TextButton');b.Size=size;b.Position=pos;b.Text=t;b.TextColor3=Color3.fromRGB(239,246,255);b.TextSize=14;b.Font=Enum.Font.GothamBold;b.ZIndex=(parent:IsA('GuiObject') and parent.ZIndex or 1)+3;b.BackgroundColor3=Color3.fromRGB(29,43,68);b.BorderSizePixel=0;b.Parent=parent;corner(b,8);return b
 end
 local main=frame(gui,'Main',UDim2.fromOffset(720,470),UDim2.new(.5,-360,.5,-235),Color3.fromRGB(12,18,31));main.ZIndex=2;main.ClipsDescendants=true
 local ambient=frame(main,'AnimatedBackground',UDim2.new(1,-174,1,0),UDim2.fromOffset(174,0),Color3.fromRGB(11,26,45));ambient.ZIndex=3;ambient.ClipsDescendants=true
@@ -33,7 +33,7 @@ pulse.ZIndex=4
 local pulseTween=TS:Create(pulse,TweenInfo.new(7,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,-1),{Position=UDim2.new(1.1,0,.3,0)});pulseTween:Play();table.insert(tweens,pulseTween)
 local sidebar=frame(main,'Sidebar',UDim2.new(0,172,1,0),UDim2.new(),Color3.fromRGB(19,27,44));sidebar.ZIndex=12
 local title=text(sidebar,'NEXUS',UDim2.fromOffset(140,36),UDim2.fromOffset(20,22),26,Color3.fromRGB(69,146,255));title.Font=Enum.Font.GothamBold
-text(sidebar,'HUB / V4.6 PRO',UDim2.fromOffset(145,22),UDim2.fromOffset(20,61),12)
+text(sidebar,'HUB / V4.7 PRO',UDim2.fromOffset(145,22),UDim2.fromOffset(20,61),12)
 local content=frame(main,'Content',UDim2.new(1,-190,1,-32),UDim2.fromOffset(180,16),Color3.fromRGB(14,22,38));content.BackgroundTransparency=0;content.ZIndex=12
 local pages,nav={},{}
 local function page(name)
@@ -69,7 +69,7 @@ local function stepper(parent,name,key,step,low,high,fmt)
  plus.MouseButton1Click:Connect(function()S[key]=math.clamp(math.floor((S[key]+step)*100+.5)/100,low,high);refresh()end)
  refresh()
 end
-local home=page('Home');header(home,'NEXUS HUB V4.6')
+local home=page('Home');header(home,'NEXUS HUB V4.7')
 local welcome=frame(home,'Welcome',UDim2.new(1,-12,0,110),UDim2.new(),Color3.fromRGB(26,40,65));welcome.LayoutOrder=1;welcome.ZIndex=14
 text(welcome,'Interfaccia animata attiva',UDim2.new(1,-25,0,32),UDim2.fromOffset(16,13),18,Color3.fromRGB(74,158,255))
 text(welcome,'F12: mostra/nascondi  |  Trascina NEXUS',UDim2.new(1,-25,0,32),UDim2.fromOffset(16,54),13)
@@ -218,5 +218,5 @@ _G.NexusCleanup=function()
  for p in pairs(marks) do clear(p) end
  gui:Destroy()
 end
-print('NEXUS HUB V4.6 TOGGLES REBUILT READY')
+print('NEXUS HUB V4.7 ZINDEX FIX READY')
 return S
