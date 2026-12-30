@@ -231,6 +231,8 @@ _G.NexusCleanup=function()
 end
 print('NEXUS HUB V4.8 SAFE READY')
 
+
+
 -- NEXUS UI PREMIUM | Incolla prima dell'ultima istruzione "return S" della V4.8.
 -- Modifica soltanto l'aspetto: non sostituisce le funzioni esistenti.
 local PREMIUM={accent=Color3.fromRGB(64,150,255),surface=Color3.fromRGB(17,25,43),card=Color3.fromRGB(25,37,59),muted=Color3.fromRGB(151,175,210)}
