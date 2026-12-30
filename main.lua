@@ -70,8 +70,26 @@ local function button(parent, y, caption)
     b.Text = caption
     b.AutoButtonColor = true
     b.Parent = parent
-    corner(b)
-    return b
+corner(b)
+
+local label = Instance.new("TextLabel")
+label.Name = "ButtonLabel"
+label.Size = UDim2.fromScale(1, 1)
+label.BackgroundTransparency = 1
+label.Text = caption
+label.TextColor3 = Color3.fromRGB(255, 255, 255)
+label.TextSize = 17
+label.Font = Enum.Font.GothamBold
+label.ZIndex = b.ZIndex + 1
+label.Active = false
+label.Selectable = false
+label.Parent = b
+
+b:GetPropertyChangedSignal("Text"):Connect(function()
+    label.Text = b.Text
+end)
+
+return b
 end
 local espButton = button(main,55,"ESP: OFF")
 local aimButton = button(main,105,"AIMBOT: OFF")
