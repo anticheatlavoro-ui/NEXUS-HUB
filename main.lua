@@ -1,4 +1,4 @@
--- NEXUS HUB V4.3 | UI animata + diagnostica + visualizzazione e mira
+-- NEXUS HUB V4.4 | UI animata + diagnostica + visualizzazione e mira
 -- Per test autorizzati. Non recupera modelli non replicati al client.
 local Players=game:GetService('Players')
 local UIS=game:GetService('UserInputService')
@@ -32,25 +32,25 @@ local pulse=frame(ambient,'Pulse',UDim2.new(.65,0,0,2),UDim2.new(-.7,0,.6,0),Col
 local pulseTween=TS:Create(pulse,TweenInfo.new(7,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,-1),{Position=UDim2.new(1.1,0,.3,0)});pulseTween:Play();table.insert(tweens,pulseTween)
 local sidebar=frame(main,'Sidebar',UDim2.new(0,172,1,0),UDim2.new(),Color3.fromRGB(19,27,44))
 local title=text(sidebar,'NEXUS',UDim2.fromOffset(140,36),UDim2.fromOffset(20,22),26,Color3.fromRGB(69,146,255));title.Font=Enum.Font.GothamBold
-text(sidebar,'HUB / V4.3 PRO',UDim2.fromOffset(145,22),UDim2.fromOffset(20,61),12)
+text(sidebar,'HUB / V4.4 PRO',UDim2.fromOffset(145,22),UDim2.fromOffset(20,61),12)
 local content=frame(main,'Content',UDim2.new(1,-190,1,-32),UDim2.fromOffset(180,16),Color3.fromRGB(14,22,38));content.BackgroundTransparency=.22
 local pages,nav={},{}
 local function page(name)
  local f=Instance.new('ScrollingFrame');f.Name=name;f.Size=UDim2.fromScale(1,1);f.BackgroundTransparency=1;f.ScrollBarThickness=4;f.AutomaticCanvasSize=Enum.AutomaticSize.Y;f.CanvasSize=UDim2.new();f.Visible=false;f.Parent=content
- local lay=Instance.new('UIListLayout');lay.Padding=UDim.new(0,9);lay.Parent=f
+ local lay=Instance.new('UIListLayout');lay.Padding=UDim.new(0,9);lay.SortOrder=Enum.SortOrder.LayoutOrder;lay.Parent=f
  local pad=Instance.new('UIPadding');pad.PaddingTop=UDim.new(0,12);pad.PaddingLeft=UDim.new(0,12);pad.PaddingRight=UDim.new(0,14);pad.PaddingBottom=UDim.new(0,12);pad.Parent=f
  pages[name]=f;return f
 end
-local function header(parent,t)local l=text(parent,t,UDim2.new(1,-15,0,32),UDim2.new(),19);l.Font=Enum.Font.GothamBold end
+local function header(parent,t)local l=text(parent,t,UDim2.new(1,-15,0,32),UDim2.new(),19);l.Font=Enum.Font.GothamBold;l.LayoutOrder=0 end
 local function toggle(parent,name,key)
- local row=frame(parent,key..'Row',UDim2.new(1,-12,0,58),UDim2.new(),Color3.fromRGB(27,39,59))
+ local row=frame(parent,key..'Row',UDim2.new(1,-12,0,58),UDim2.new(),Color3.fromRGB(27,39,59));row.LayoutOrder=#parent:GetChildren()+1
  text(row,name,UDim2.new(1,-130,1,0),UDim2.fromOffset(14,0),15)
  local b=button(row,'',UDim2.fromOffset(95,36),UDim2.new(1,-108,0,11))
  local function refresh()b.Text=S[key] and 'ON' or 'OFF';b.BackgroundColor3=S[key] and Color3.fromRGB(42,105,224) or Color3.fromRGB(42,51,68) end
  refresh();b.MouseButton1Click:Connect(function()S[key]=not S[key];refresh()end)
 end
 local function stepper(parent,name,key,step,low,high,fmt)
- local row=frame(parent,key..'Row',UDim2.new(1,-12,0,64),UDim2.new(),Color3.fromRGB(27,39,59))
+ local row=frame(parent,key..'Row',UDim2.new(1,-12,0,64),UDim2.new(),Color3.fromRGB(27,39,59));row.LayoutOrder=#parent:GetChildren()+1
  text(row,name,UDim2.fromOffset(180,28),UDim2.fromOffset(14,5),15)
  local value=text(row,'',UDim2.fromOffset(180,22),UDim2.fromOffset(14,35),13)
  local minus=button(row,'-',UDim2.fromOffset(40,34),UDim2.new(1,-100,0,14))
@@ -60,20 +60,20 @@ local function stepper(parent,name,key,step,low,high,fmt)
  plus.MouseButton1Click:Connect(function()S[key]=math.clamp(math.floor((S[key]+step)*100+.5)/100,low,high);refresh()end)
  refresh()
 end
-local home=page('Home');header(home,'NEXUS HUB V4.3')
-local welcome=frame(home,'Welcome',UDim2.new(1,-12,0,110),UDim2.new(),Color3.fromRGB(26,40,65))
+local home=page('Home');header(home,'NEXUS HUB V4.4')
+local welcome=frame(home,'Welcome',UDim2.new(1,-12,0,110),UDim2.new(),Color3.fromRGB(26,40,65));welcome.LayoutOrder=1
 text(welcome,'Interfaccia animata attiva',UDim2.new(1,-25,0,32),UDim2.fromOffset(16,13),18,Color3.fromRGB(74,158,255))
 text(welcome,'F12: mostra/nascondi  |  Trascina NEXUS',UDim2.new(1,-25,0,32),UDim2.fromOffset(16,54),13)
 local esp=page('ESP');header(esp,'ESP / Visualizzazione')
 for _,x in ipairs({{'ESP','ESP'},{'Box','BoxESP'},{'Skeleton','Skeleton'},{'Names','Names'},{'Distance','Distance'},{'Health','Health'},{'Team Check','TeamCheck'}}) do toggle(esp,x[1],x[2]) end
-local color=button(esp,'Colore: Red',UDim2.new(1,-12,0,42),UDim2.new())
+local color=button(esp,'Colore: Red',UDim2.new(1,-12,0,42),UDim2.new());color.LayoutOrder=100
 local order={'Red','Green','Blue'}
 color.MouseButton1Click:Connect(function()local i=table.find(order,S.Color) or 1;S.Color=order[i%3+1];color.Text='Colore: '..S.Color end)
 local aim=page('Aim');header(aim,'Mira / Impostazioni')
 toggle(aim,'Mira','Aimbot');stepper(aim,'FOV (pixel)','FOV',25,25,600,'%d px');stepper(aim,'Smoothness','Smooth',.05,.05,1,'%.2f')
 local settings=page('Settings');header(settings,'Impostazioni e diagnostica')
 stepper(settings,'Trasparenza','Transparency',.1,0,.7,'%.1f')
-local diagnostic=frame(settings,'Diagnostics',UDim2.new(1,-12,0,200),UDim2.new(),Color3.fromRGB(27,39,59))
+local diagnostic=frame(settings,'Diagnostics',UDim2.new(1,-12,0,200),UDim2.new(),Color3.fromRGB(27,39,59));diagnostic.LayoutOrder=100
 local diagnosticText=text(diagnostic,'Diagnostica in attesa...',UDim2.new(1,-20,1,-18),UDim2.fromOffset(10,9),13)
 diagnosticText.TextWrapped=true;diagnosticText.TextYAlignment=Enum.TextYAlignment.Top
 local tabs={'Home','ESP','Aim','Settings'}
@@ -150,7 +150,7 @@ local function update()
     local m=marks[p]
     if not m or m.ch~=ch then
      clear(p);m={ch=ch,parts={}}
-     m.highlight=Instance.new('Highlight');m.highlight.Adornee=ch;m.highlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop;m.highlight.FillTransparency=.8;m.highlight.Parent=gui
+     m.highlight=Instance.new('Highlight');m.highlight.Adornee=ch;m.highlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop;m.highlight.FillTransparency=.8;m.highlight.Parent=ch
      m.billboard=Instance.new('BillboardGui');m.billboard.Adornee=part;m.billboard.AlwaysOnTop=true;m.billboard.Size=UDim2.fromOffset(220,70);m.billboard.StudsOffsetWorldSpace=Vector3.new(0,2.5,0);m.billboard.Parent=gui
      m.label=Instance.new('TextLabel');m.label.Size=UDim2.fromScale(1,1);m.label.BackgroundTransparency=1;m.label.TextStrokeTransparency=.2;m.label.Font=Enum.Font.GothamBold;m.label.TextSize=14;m.label.Parent=m.billboard
      marks[p]=m
@@ -176,7 +176,7 @@ local function update()
    end
   end
  end
- diagnosticText.Text=string.format('Giocatori: %d  |  Modelli: %d\nTeste: %d  |  Humanoid: %d\nHighlight creati: %d\n\n%s',count,loaded,heads,humanoids,created,#issues>0 and table.concat(issues,'\n') or 'Nessuna anomalia rilevata')
+ diagnosticText.Text=string.format('Giocatori: %d  |  Modelli: %d\nTeste: %d  |  Humanoid: %d\nHighlight presenti: %d\n\n%s',count,loaded,heads,humanoids,created,#issues>0 and table.concat(issues,'\n') or 'Nessuna anomalia rilevata')
 end
 local elapsed=0
 connect(RS.Heartbeat:Connect(function(dt)elapsed+=dt;if elapsed>=.25 then elapsed=0;update() end end))
@@ -209,5 +209,5 @@ _G.NexusCleanup=function()
  for p in pairs(marks) do clear(p) end
  gui:Destroy()
 end
-print('NEXUS HUB V4.3 READY')
+print('NEXUS HUB V4.4 UI FIX READY')
 return S
