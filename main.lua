@@ -1,342 +1,242 @@
--- NEXUS HUB V1
-
-local Nexus = {}
-
-Nexus.Name = "NEXUS HUB"
-Nexus.Version = "1.0"
-
-Nexus.Settings = {
-    ESP = false,
-    Aimbot = false,
-    Target = "Head",
-    FOV = 120,
-    Smoothness = 0.15,
-    TeamCheck = true
-}
-
-print(Nexus.Name .. " V" .. Nexus.Version)
-print("NEXUS HUB caricato!")
-
--- NEXUS HUB GUI
-
+-- NEXUS HUB V2 | Luau
+-- Per esperienze Roblox in cui hai il permesso di testare.
 local Players = game:GetService("Players")
-local Player = Players.LocalPlayer
-
-local GUI = Instance.new("ScreenGui")
-GUI.Name = "NEXUS_HUB"
-GUI.ResetOnSpawn = false
-GUI.Parent = Player:WaitForChild("PlayerGui")
-
-local Frame = Instance.new("Frame")
-Frame.Size = UDim2.new(0, 280, 0, 200)
-Frame.Position = UDim2.new(0.5, -140, 0.5, -100)
-Frame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
-Frame.Parent = GUI
-
-local Corner = Instance.new("UICorner")
-Corner.CornerRadius = UDim.new(0, 12)
-Corner.Parent = Frame
-
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, 0, 0, 50)
-Title.BackgroundTransparency = 1
-Title.Text = "NEXUS HUB V1"
-Title.TextColor3 = Color3.fromRGB(0, 140, 255)
-Title.TextSize = 23
-Title.Font = Enum.Font.GothamBold
-Title.Parent = Frame
-
-local function CreateButton(text, y)
-    local Button = Instance.new("TextButton")
-    Button.Size = UDim2.new(0, 240, 0, 45)
-    Button.Position = UDim2.new(0, 20, 0, y)
-    Button.BackgroundColor3 = Color3.fromRGB(30, 90, 255)
-   Button.TextColor3 = Color3.fromRGB(255, 255, 255)
-Button.TextTransparency = 0
-Button.TextStrokeTransparency = 0
-Button.TextSize = 18
-Button.TextScaled = false
-Button.Font = Enum.Font.GothamBold
-Button.Text = text
-Button.ZIndex = 10
-    Button.Parent = Frame
-    local Label = Instance.new("TextLabel")
-Label.Name = "ButtonLabel"
-Label.Size = UDim2.new(1, 0, 1, 0)
-Label.Position = UDim2.new(0, 0, 0, 0)
-Label.BackgroundTransparency = 1
-Label.Text = text
-Label.TextColor3 = Color3.fromRGB(255, 255, 255)
-Label.TextSize = 20
-Label.Font = Enum.Font.GothamBold
-Label.TextTransparency = 0
-Label.ZIndex = Button.ZIndex + 1
-Label.Parent = Button
-Label.Active = false
-Label.Selectable = false
-
-    local Corner = Instance.new("UICorner")
-    Corner.CornerRadius = UDim.new(0, 8)
-    Corner.Parent = Button
-
-    return Button
-end
-
-local ESPButton = CreateButton("ESP: OFF", 60)
-local AimButton = CreateButton("AIMBOT: OFF", 120)
-
-ESPButton.MouseButton1Click:Connect(function()
-    Nexus.Settings.ESP = not Nexus.Settings.ESP
-
-    local newText = Nexus.Settings.ESP and "ESP: ON" or "ESP: OFF"
-
-    ESPButton.Text = newText
-
-    local label = ESPButton:FindFirstChild("ButtonLabel")
-    if label then
-        label.Text = newText
-    end
-
-    print("NEXUS ESP:", Nexus.Settings.ESP)
-end)
-AimButton.MouseButton1Click:Connect(function()
-    Nexus.Settings.Aimbot = not Nexus.Settings.Aimbot
-
-    local newText = Nexus.Settings.Aimbot
-        and "AIMBOT: ON" or "AIMBOT: OFF"
-
-    AimButton.Text = newText
-
-    local label = AimButton:FindFirstChild("ButtonLabel")
-
-    if label then
-        label.Text = newText
-    end
-
-    print("NEXUS AIMBOT:", Nexus.Settings.Aimbot)
-end)
-print("NEXUS HUB GUI READY")
-
-print("NEXUS HUB GUI READY")
--- NEXUS HUB ESP + AIMBOT
-
+local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 
-local Camera = workspace.CurrentCamera
-local Highlights = {}
-local Aiming = false
+-- Evita duplicati dopo un nuovo avvio.
+local previous = playerGui:FindFirstChild("NEXUS_HUB")
+if previous then previous:Destroy() end
+if _G.NexusHubV2Cleanup then pcall(_G.NexusHubV2Cleanup) end
 
--- CONTROLLO SQUADRE
+local Nexus = {Name = "NEXUS HUB", Version = "2.0", Settings = {
+    ESP = false, Aimbot = false, Names = true, Distance = true,
+    Health = false, BoxESP = true, TeamCheck = true,
+    ESPColor = "Red", Target = "Head", FOV = 120, Smoothness = 0.15
+}}
+local settings = Nexus.Settings
+local colors = {Red = Color3.fromRGB(255,70,70), Green = Color3.fromRGB(80,255,130), Blue = Color3.fromRGB(80,150,255)}
+local connections, markers = {}, {}
+local aiming = false
+local gui = Instance.new("ScreenGui")
+gui.Name = "NEXUS_HUB"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 50
+gui.Parent = playerGui
 
-local function IsEnemy(targetPlayer)
-    if targetPlayer == Player then
-        return false
+local function corner(parent)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 9)
+    c.Parent = parent
+end
+local function panel(name, width, height, pos)
+    local f = Instance.new("Frame")
+    f.Name = name
+    f.Size = UDim2.fromOffset(width, height)
+    f.Position = pos
+    f.BackgroundColor3 = Color3.fromRGB(17,20,31)
+    f.BorderSizePixel = 0
+    f.Parent = gui
+    corner(f)
+    return f
+end
+local main = panel("Main", 280, 190, UDim2.new(0.5,-140,0.5,-95))
+local espPanel = panel("ESPSettings", 270, 362, UDim2.new(0.5,150,0.5,-95))
+espPanel.Visible = false
+local function text(parent, value, y, height, size)
+    local t = Instance.new("TextLabel")
+    t.Size = UDim2.new(1,-20,0,height)
+    t.Position = UDim2.fromOffset(10,y)
+    t.BackgroundTransparency = 1
+    t.Text = value
+    t.TextColor3 = Color3.fromRGB(105,175,255)
+    t.TextSize = size or 19
+    t.Font = Enum.Font.GothamBold
+    t.Parent = parent
+    return t
+end
+text(main,"NEXUS HUB V2",10,35,21)
+text(espPanel,"ESP SETTINGS",10,35,20)
+local function button(parent, y, caption)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1,-30,0,40)
+    b.Position = UDim2.fromOffset(15,y)
+    b.BackgroundColor3 = Color3.fromRGB(34,92,222)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.TextSize = 17
+    b.Font = Enum.Font.GothamBold
+    b.Text = caption
+    b.AutoButtonColor = true
+    b.Parent = parent
+    corner(b)
+    return b
+end
+local espButton = button(main,55,"ESP: OFF")
+local aimButton = button(main,105,"AIMBOT: OFF")
+text(main,"SHIFT: mostra/nasconde | Tasto destro su ESP: opzioni",153,28,11)
+local function updateButton(b, label, value)
+    b.Text = label .. (value and ": ON" or ": OFF")
+end
+local function bindToggle(parent, y, label, key)
+    local b = button(parent,y,"")
+    local function refresh() updateButton(b,label,settings[key]) end
+    refresh()
+    table.insert(connections,b.MouseButton1Click:Connect(function()
+        settings[key] = not settings[key]
+        refresh()
+    end))
+end
+bindToggle(espPanel,52,"Names","Names")
+bindToggle(espPanel,100,"Distance","Distance")
+bindToggle(espPanel,148,"Health","Health")
+bindToggle(espPanel,196,"Box ESP","BoxESP")
+bindToggle(espPanel,244,"Team Check","TeamCheck")
+local colorButton = button(espPanel,292,"Color: Red")
+local colorOrder, colorIndex = {"Red","Green","Blue"}, 1
+table.insert(connections,colorButton.MouseButton1Click:Connect(function()
+    colorIndex = colorIndex % #colorOrder + 1
+    settings.ESPColor = colorOrder[colorIndex]
+    colorButton.Text = "Color: " .. settings.ESPColor
+end))
+table.insert(connections,espButton.MouseButton1Click:Connect(function()
+    settings.ESP = not settings.ESP
+    updateButton(espButton,"ESP",settings.ESP)
+end))
+table.insert(connections,espButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton2 then
+        espPanel.Visible = not espPanel.Visible
     end
-
-    if Nexus.Settings.TeamCheck then
-        if not Player.Neutral
-            and not targetPlayer.Neutral
-            and Player.Team == targetPlayer.Team then
-            return false
-        end
+end))
+table.insert(connections,aimButton.MouseButton1Click:Connect(function()
+    settings.Aimbot = not settings.Aimbot
+    updateButton(aimButton,"AIMBOT",settings.Aimbot)
+end))
+table.insert(connections,UIS.InputBegan:Connect(function(input,processed)
+    if processed then return end
+    if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+        main.Visible = not main.Visible
+        if not main.Visible then espPanel.Visible = false end
+    elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+        aiming = true
     end
-
+end))
+table.insert(connections,UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton2 then aiming = false end
+end))
+local function allowed(p)
+    if p == player then return false end
+    if settings.TeamCheck and not player.Neutral and not p.Neutral and player.Team == p.Team then return false end
     return true
 end
-
--- ESP
-
-local function UpdateESP()
-    for _, targetPlayer in ipairs(Players:GetPlayers()) do
-
-        local character = targetPlayer.Character
-        local humanoid = character
-            and character:FindFirstChildOfClass("Humanoid")
-
-        local valid = Nexus.Settings.ESP
-            and IsEnemy(targetPlayer)
-            and character
-            and humanoid
-            and humanoid.Health > 0
-
-        if valid then
-
-            if not Highlights[targetPlayer] then
-                local highlight = Instance.new("Highlight")
-
-                highlight.Name = "NexusESP"
-                highlight.FillColor = Color3.fromRGB(255, 0, 0)
-                highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
-                highlight.FillTransparency = 0.6
-                highlight.OutlineTransparency = 0
-
-                highlight.DepthMode =
-                    Enum.HighlightDepthMode.AlwaysOnTop
-
-                highlight.Parent = GUI
-                Highlights[targetPlayer] = highlight
+local function clearMarker(p)
+    local m = markers[p]
+    if m then
+        if m.highlight then m.highlight:Destroy() end
+        if m.billboard then m.billboard:Destroy() end
+        markers[p] = nil
+    end
+end
+local function updateESP()
+    for _,p in ipairs(Players:GetPlayers()) do
+        local char = p.Character
+        local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+        local head = char and char:FindFirstChild("Head")
+        local valid = settings.ESP and allowed(p) and char and head and humanoid and humanoid.Health > 0
+        if not valid then
+            clearMarker(p)
+        else
+            local m = markers[p]
+            if not m or m.character ~= char then
+                clearMarker(p)
+                m = {character=char}
+                local h = Instance.new("Highlight")
+                h.Name = "NexusESP"
+                h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                h.FillTransparency = 0.8
+                h.OutlineTransparency = 0
+                h.Adornee = char
+                h.Parent = gui
+                m.highlight = h
+                local billboard = Instance.new("BillboardGui")
+                billboard.Name = "NexusInfo"
+                billboard.Adornee = head
+                billboard.AlwaysOnTop = true
+                billboard.Size = UDim2.fromOffset(220,70)
+                billboard.StudsOffsetWorldSpace = Vector3.new(0,2.5,0)
+                billboard.Parent = gui
+                local label = Instance.new("TextLabel")
+                label.Size = UDim2.fromScale(1,1)
+                label.BackgroundTransparency = 1
+                label.TextColor3 = Color3.new(1,1,1)
+                label.TextStrokeTransparency = 0.25
+                label.TextSize = 14
+                label.Font = Enum.Font.GothamBold
+                label.TextWrapped = true
+                label.Parent = billboard
+                m.billboard, m.label = billboard, label
+                markers[p] = m
             end
-
-            Highlights[targetPlayer].Adornee = character
-
-        elseif Highlights[targetPlayer] then
-
-            Highlights[targetPlayer]:Destroy()
-            Highlights[targetPlayer] = nil
-
+            local color = colors[settings.ESPColor] or colors.Red
+            m.highlight.Enabled = settings.BoxESP
+            m.highlight.FillColor = color
+            m.highlight.OutlineColor = color
+            local lines = {}
+            if settings.Names then table.insert(lines,p.DisplayName) end
+            if settings.Distance then
+                local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+                if myRoot then table.insert(lines,math.floor((head.Position-myRoot.Position).Magnitude) .. " studs") end
+            end
+            if settings.Health then table.insert(lines,"HP: " .. math.ceil(humanoid.Health) .. "/" .. math.ceil(humanoid.MaxHealth)) end
+            m.billboard.Enabled = #lines > 0
+            m.label.Text = table.concat(lines," | ")
+            m.label.TextColor3 = color
         end
     end
 end
-
--- RICERCA BERSAGLIO
-
-local function GetClosestHead()
-
-    Camera = workspace.CurrentCamera
-
-    if not Camera then
-        return nil
-    end
-
-    local closestHead = nil
-    local closestDistance = Nexus.Settings.FOV
-
-    local mousePosition =
-        UserInputService:GetMouseLocation()
-
-    for _, targetPlayer in ipairs(Players:GetPlayers()) do
-
-        if IsEnemy(targetPlayer) then
-
-            local character = targetPlayer.Character
-
-            if character then
-
-                local head = character:FindFirstChild("Head")
-                local humanoid =
-                    character:FindFirstChildOfClass("Humanoid")
-
-                if head and humanoid and humanoid.Health > 0 then
-
-                    local screenPosition, visible =
-                        Camera:WorldToViewportPoint(head.Position)
-
-                    if visible and screenPosition.Z > 0 then
-
-                        local distance = (
-                            Vector2.new(
-                                screenPosition.X,
-                                screenPosition.Y
-                            ) - mousePosition
-                        ).Magnitude
-
-                        if distance < closestDistance then
-
-                            closestDistance = distance
-                            closestHead = head
-
-                        end
-                    end
+local elapsed = 0
+table.insert(connections,RunService.Heartbeat:Connect(function(dt)
+    elapsed = elapsed + dt
+    if elapsed >= 0.2 then elapsed = 0; updateESP() end
+end))
+table.insert(connections,Players.PlayerRemoving:Connect(clearMarker))
+local function nearestHead(camera)
+    local mouse = UIS:GetMouseLocation()
+    local best, bestDistance = nil, settings.FOV
+    for _,p in ipairs(Players:GetPlayers()) do
+        if allowed(p) then
+            local char = p.Character
+            local head = char and char:FindFirstChild("Head")
+            local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+            if head and humanoid and humanoid.Health > 0 then
+                local screen, visible = camera:WorldToViewportPoint(head.Position)
+                if visible and screen.Z > 0 then
+                    local distance = (Vector2.new(screen.X,screen.Y)-mouse).Magnitude
+                    if distance < bestDistance then best, bestDistance = head, distance end
                 end
             end
         end
     end
-
-    return closestHead
+    return best
 end
-
--- ATTIVAZIONE TASTO DESTRO
-
-UserInputService.InputBegan:Connect(function(input, processed)
-
-    if processed then
-        return
-    end
-
-    if input.UserInputType ==
-        Enum.UserInputType.MouseButton2 then
-
-        Aiming = true
-
+-- La camera del gioco puo' sovrascrivere l'orientamento; non e' garantita la compatibilita'.
+local renderName = "NexusHubV2Aim"
+RunService:BindToRenderStep(renderName,Enum.RenderPriority.Camera.Value + 1,function()
+    if not settings.Aimbot or not aiming then return end
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+    local head = nearestHead(camera)
+    if head then
+        local desired = CFrame.lookAt(camera.CFrame.Position,head.Position)
+        camera.CFrame = camera.CFrame:Lerp(desired,math.clamp(settings.Smoothness,0,1))
     end
 end)
-
-UserInputService.InputEnded:Connect(function(input)
-
-    if input.UserInputType ==
-        Enum.UserInputType.MouseButton2 then
-
-        Aiming = false
-
-    end
-end)
-
--- AGGIORNAMENTO
-
-RunService.Heartbeat:Connect(function()
-
-    UpdateESP()
-
-end)
-
-RunService.RenderStepped:Connect(function()
-
-    if not Nexus.Settings.Aimbot then
-        return
-    end
-
-    if not Aiming then
-        return
-    end
-
-    local target = GetClosestHead()
-
-    if target and Camera then
-
-        local desiredCamera = CFrame.lookAt(
-            Camera.CFrame.Position,
-            target.Position
-        )
-
-        Camera.CFrame = Camera.CFrame:Lerp(
-            desiredCamera,
-            Nexus.Settings.Smoothness
-        )
-
-    end
-end)
-
-Players.PlayerRemoving:Connect(function(targetPlayer)
-
-    if Highlights[targetPlayer] then
-        Highlights[targetPlayer]:Destroy()
-        Highlights[targetPlayer] = nil
-    end
-
-end)
-
-print("NEXUS HUB ESP + AIMBOT READY")
--- NEXUS HUB V2 - SHIFT TOGGLE
-
-local UIS = game:GetService("UserInputService")
-
-UIS.InputBegan:Connect(function(input, gameProcessed)
-    if gameProcessed then
-        return
-    end
-
-    if input.KeyCode == Enum.KeyCode.LeftShift
-        or input.KeyCode == Enum.KeyCode.RightShift then
-
-        Frame.Visible = not Frame.Visible
-
-        if not Frame.Visible then
-            ESPSettings.Visible = false
-        end
-
-        print("NEXUS MENU:", Frame.Visible)
-    end
-end)
-
+_G.NexusHubV2Cleanup = function()
+    RunService:UnbindFromRenderStep(renderName)
+    for _,connection in ipairs(connections) do connection:Disconnect() end
+    for p in pairs(markers) do clearMarker(p) end
+    gui:Destroy()
+end
+print("NEXUS HUB V2 READY")
 return Nexus
