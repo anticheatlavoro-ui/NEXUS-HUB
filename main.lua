@@ -29,7 +29,7 @@ GUI.Parent = Player:WaitForChild("PlayerGui")
 
 local Frame = Instance.new("Frame")
 Frame.Size = UDim2.new(0, 280, 0, 200)
-Frame.Position = UDim2.new(0.5, -140, 0.5, -100)
+Frame.Position = UDim2.new(0.5, -140, 0.5, -100)s
 Frame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
 Frame.Parent = GUI
 
@@ -57,9 +57,7 @@ Button.TextStrokeTransparency = 0
 Button.TextSize = 18
 Button.TextScaled = false
 Button.Font = Enum.Font.GothamBold
-Button.Text = "PROVA"
-Button.TextColor3 = Color3.fromRGB(255, 255, 0)
-Button.TextScaled = true
+Button.Text = text
 Button.ZIndex = 10
     Button.Parent = Frame
     local Label = Instance.new("TextLabel")
@@ -74,6 +72,8 @@ Label.Font = Enum.Font.GothamBold
 Label.TextTransparency = 0
 Label.ZIndex = Button.ZIndex + 1
 Label.Parent = Button
+Label.Active = false
+Label.Selectable = false
 
     local Corner = Instance.new("UICorner")
     Corner.CornerRadius = UDim.new(0, 8)
@@ -88,17 +88,33 @@ local AimButton = CreateButton("AIMBOT: OFF", 120)
 ESPButton.MouseButton1Click:Connect(function()
     Nexus.Settings.ESP = not Nexus.Settings.ESP
 
-    ESPButton.Text =
-        Nexus.Settings.ESP and "ESP: ON" or "ESP: OFF"
-end)
+    local newText = Nexus.Settings.ESP and "ESP: ON" or "ESP: OFF"
 
+    ESPButton.Text = newText
+
+    local label = ESPButton:FindFirstChild("ButtonLabel")
+    if label then
+        label.Text = newText
+    end
+
+    print("NEXUS ESP:", Nexus.Settings.ESP)
+end)
 AimButton.MouseButton1Click:Connect(function()
     Nexus.Settings.Aimbot = not Nexus.Settings.Aimbot
 
-    AimButton.Text =
-        Nexus.Settings.Aimbot and "AIMBOT: ON" or "AIMBOT: OFF"
-end)
+    local newText = Nexus.Settings.Aimbot
+        and "AIMBOT: ON" or "AIMBOT: OFF"
 
+    AimButton.Text = newText
+
+    local label = AimButton:FindFirstChild("ButtonLabel")
+
+    if label then
+        label.Text = newText
+    end
+
+    print("NEXUS AIMBOT:", Nexus.Settings.Aimbot)
+end)
 print("NEXUS HUB GUI READY")
 
 print("NEXUS HUB GUI READY")
