@@ -411,43 +411,6 @@ local function isVisible(camera, targetPart)
     -- TRUE se il primo oggetto colpito appartiene al bersaglio
     return result.Instance:IsDescendantOf(targetCharacter)
 end
--- Visible Check per bersagli di allenamento
-local function checkTrainingVisibility(camera, targetPart)
-    if not camera or not targetPart then
-        return false
-    end
-
-    local model = targetPart:FindFirstAncestorOfClass("Model")
-
-    if not model or model:GetAttribute("NexusTrainingTarget") ~= true then
-        return false
-    end
-
-    -- Se Visible Check è OFF, non controlla i muri
-    if not S.VisibleCheck then
-        return true
-    end
-
-    local ignore = {camera}
-
-    if me.Character then
-        table.insert(ignore, me.Character)
-    end
-
-    local params = RaycastParams.new()
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances = ignore
-    params.IgnoreWater = true
-
-    local result = workspace:Raycast(
-        camera.CFrame.Position,
-        targetPart.Position - camera.CFrame.Position,
-        params
-    )
-
-    return result ~= nil
-        and result.Instance:IsDescendantOf(model)
-end
 
 print('NEXUS PREMIUM UI PATCH READY')
 return S
