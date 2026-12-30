@@ -135,13 +135,34 @@ local function buildSkeleton(ch)
  end
  return items,beams
 end
-local function getCharacter(p)
- local ch=p.Character
- if ch and ch:IsA('Model') and ch:IsDescendantOf(workspace) then return ch end
- local candidate=workspace:FindFirstChild(p.Name)
- if candidate and candidate:IsA('Model') and candidate:FindFirstChildWhichIsA('BasePart') then return candidate end
- return nil
+local function getCharacter(player)
+    if not player or not player:IsA("Player") then
+        return nil, "INVALID_PLAYER"
+    end
+
+    local character = player.Character
+    if not character then
+        return nil, "CHARACTER_MISSING"
+    end
+
+    if not character:IsA("Model") then
+        return nil, "INVALID_MODEL"
+    end
+
+    if not character:IsDescendantOf(workspace) then
+        return nil, "NOT_IN_WORKSPACE"
+    end
+
+    local root = character:FindFirstChild("HumanoidRootPart")
+    local head = character:FindFirstChild("Head")
+
+    if not root and not head then
+        return nil, "PARTS_MISSING"
+    end
+
+    return character, "READY"
 end
+
 local function update()
  local count,loaded,heads,humanoids,created=0,0,0,0,0
  local issues={}
