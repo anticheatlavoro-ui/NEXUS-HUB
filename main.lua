@@ -230,7 +230,7 @@ _G.NexusCleanup=function()
  gui:Destroy()
 end
 print('NEXUS HUB V4.8 SAFE READY')
-return S
+
 -- NEXUS UI PREMIUM | Incolla prima dell'ultima istruzione "return S" della V4.8.
 -- Modifica soltanto l'aspetto: non sostituisce le funzioni esistenti.
 local PREMIUM={accent=Color3.fromRGB(64,150,255),surface=Color3.fromRGB(17,25,43),card=Color3.fromRGB(25,37,59),muted=Color3.fromRGB(151,175,210)}
@@ -296,3 +296,4 @@ topLine.Name='PremiumAccentLine';topLine.Size=UDim2.new(1,-194,0,2);topLine.Posi
 topLine.BackgroundColor3=PREMIUM.accent;topLine.BackgroundTransparency=.18;topLine.BorderSizePixel=0;topLine.ZIndex=12;topLine.Parent=main
 premiumGradient(topLine,Color3.fromRGB(29,110,255),Color3.fromRGB(80,235,255),0)
 print('NEXUS PREMIUM UI PATCH READY')
+return S
