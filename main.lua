@@ -1,4 +1,4 @@
--- NEXUS HUB V3.4 - test autorizzati; personaggi non caricati non sono rilevabili
+-- NEXUS HUB V3.5 - test autorizzati; personaggi non caricati non sono rilevabili
 local Players=game:GetService('Players')
 local UIS=game:GetService('UserInputService')
 local RS=game:GetService('RunService')
@@ -19,7 +19,7 @@ local aimPanel=frame('AimSettings',UDim2.fromOffset(265,285),UDim2.new(.5,160,.5
 local function label(parent,txt,y,h,size)
  local l=Instance.new('TextLabel');l.Size=UDim2.new(1,-16,0,h);l.Position=UDim2.fromOffset(8,y);l.BackgroundTransparency=1;l.Text=txt;l.TextColor3=Color3.fromRGB(115,185,255);l.TextSize=size or 17;l.Font=Enum.Font.GothamBold;l.Parent=parent;return l
 end
-local title=label(main,'NEXUS HUB V3.4',8,36,22)
+local title=label(main,'NEXUS HUB V3.5',8,36,22)
 label(main,'F12: mostra/nasconde | trascina il titolo',203,23,11)
 label(espPanel,'ESP SETTINGS',8,36,20);label(aimPanel,'AIM SETTINGS',8,36,20)
 local function button(parent,txt,y)
@@ -124,12 +124,21 @@ end
 local elapsed=0
 table.insert(conns,RS.Heartbeat:Connect(function(dt)elapsed=elapsed+dt;if elapsed>=.2 then elapsed=0;updateESP()end end))
 table.insert(conns,Players.PlayerRemoving:Connect(clear))
+-- Bersagli indipendenti dall'ESP: non legge marks o S.ESP.
 local function nearest(camera)
- local center=camera.ViewportSize/2;local best,dist=nil,S.FOV
+ local center=camera.ViewportSize/2
+ local best,dist=nil,S.FOV
  for _,p in ipairs(Players:GetPlayers())do
-  if eligible(p)then local ch=p.Character or workspace:FindFirstChild(p.Name);local head=ch and ch:FindFirstChild('Head');local hum=ch and ch:FindFirstChildOfClass('Humanoid')
-   if head and hum and hum.Health>0 then local pt,on=camera:WorldToViewportPoint(head.Position)
-    if on and pt.Z>0 then local d=(Vector2.new(pt.X,pt.Y)-center).Magnitude;if d<dist then best,dist=head,d end end
+  if eligible(p)then
+   local ch=p.Character or workspace:FindFirstChild(p.Name)
+   local head=ch and ch:FindFirstChild('Head',true)
+   local hum=ch and ch:FindFirstChildOfClass('Humanoid')
+   if head and head:IsA('BasePart') and (not hum or hum.Health>0)then
+    local pt,on=camera:WorldToViewportPoint(head.Position)
+    if on and pt.Z>0 then
+     local d=(Vector2.new(pt.X,pt.Y)-center).Magnitude
+     if d<dist then best,dist=head,d end
+    end
    end
   end
  end
@@ -144,5 +153,5 @@ RS:BindToRenderStep(renderName,Enum.RenderPriority.Camera.Value+1,function()
  if lockedHead then local desired=CFrame.lookAt(cam.CFrame.Position,lockedHead.Position);cam.CFrame=cam.CFrame:Lerp(desired,math.clamp(S.Smooth,0,1))end
 end)
 _G.NexusCleanup=function()RS:UnbindFromRenderStep(renderName);for _,c in ipairs(conns)do c:Disconnect()end;for p in pairs(marks)do clear(p)end;gui:Destroy()end
-print('NEXUS HUB V3.4 READY')
+print('NEXUS HUB V3.5 READY')
 return S
