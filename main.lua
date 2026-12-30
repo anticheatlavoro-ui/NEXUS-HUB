@@ -8,7 +8,7 @@ local me=Players.LocalPlayer
 local pg=me:WaitForChild('PlayerGui')
 if _G.NexusCleanup then pcall(_G.NexusCleanup) end
 local old=pg:FindFirstChild('NEXUS_V4_GUI');if old then old:Destroy() end
-local S={ESP=false,Aimbot=false,Names=true,Distance=true,Health=false,BoxESP=true,Skeleton=false,TeamCheck=false,FOV=180,Smooth=.52,Color='Red',Transparency=0}
+local S={ESP=false,Aimbot=false,VisibleCheck=false,Names=true,Distance=true,Health=false,BoxESP=true,Skeleton=false,TeamCheck=false,FOV=180,Smooth=.52,Color='Red',Transparency=0}
 local colors={Red=Color3.fromRGB(255,70,70),Green=Color3.fromRGB(70,240,130),Blue=Color3.fromRGB(70,145,255)}
 local conns,marks,tweens={},{},{}
 local running=true
@@ -80,7 +80,10 @@ local color=button(esp,'Colore: Red',UDim2.new(1,-12,0,42),UDim2.new());color.La
 local order={'Red','Green','Blue'}
 color.MouseButton1Click:Connect(function()local i=table.find(order,S.Color) or 1;S.Color=order[i%3+1];color.Text='Colore: '..S.Color end)
 local aim=page('Aim');header(aim,'Mira / Impostazioni')
-toggle(aim,'Mira','Aimbot');stepper(aim,'FOV (pixel)','FOV',25,25,600,'%d px');stepper(aim,'Smoothness','Smooth',.05,.05,1,'%.2f')
+toggle(aim,'Mira','Aimbot')
+toggle(aim,'Visible Check','VisibleCheck')
+stepper(aim,'FOV (pixel)','FOV',25,25,600,'%d px')
+stepper(aim,'Smoothness','Smooth',.05,.05,1,'%.2f')
 local settings=page('Settings');header(settings,'Impostazioni e diagnostica')
 stepper(settings,'Trasparenza','Transparency',.1,0,.7,'%.1f')
 local diagnostic=frame(settings,'Diagnostics',UDim2.new(1,-12,0,200),UDim2.new(),Color3.fromRGB(27,39,59));diagnostic.LayoutOrder=100;diagnostic.ZIndex=14
@@ -336,4 +339,3 @@ topLine.BackgroundColor3=PREMIUM.accent;topLine.BackgroundTransparency=.18;topLi
 premiumGradient(topLine,Color3.fromRGB(29,110,255),Color3.fromRGB(80,235,255),0)
 print('NEXUS PREMIUM UI PATCH READY')
 return S
-
