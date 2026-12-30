@@ -5,19 +5,19 @@ local TweenService=game:GetService('TweenService')
 local pg=Players.LocalPlayer:WaitForChild('PlayerGui')
 if _G.NexusCleanup then pcall(_G.NexusCleanup) end
 local old=pg:FindFirstChild('NEXUS_V4_GUI');if old then old:Destroy()end
-local gui=Instance.new('ScreenGui');gui.Name='NEXUS_V4_GUI';gui.ResetOnSpawn=false;gui.DisplayOrder=80;gui.Parent=pg
+local gui=Instance.new('ScreenGui');gui.Name='NEXUS_V4_GUI';gui.ResetOnSpawn=false;gui.DisplayOrder=80;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling;gui.Parent=pg
 local C={bg=Color3.fromRGB(13,17,27),side=Color3.fromRGB(19,25,39),card=Color3.fromRGB(27,35,53),blue=Color3.fromRGB(48,118,255),text=Color3.fromRGB(237,243,255),muted=Color3.fromRGB(145,162,192)}
 local state={ESP=false,Aimbot=false,Names=true,Distance=true,Health=false,BoxESP=true,Skeleton=false,TeamCheck=false,FOV=180,Smooth=0.52,Color='Red',Transparency=0}
 local onChange=function() end
 local function round(obj,r)local c=Instance.new('UICorner');c.CornerRadius=UDim.new(0,r or 10);c.Parent=obj end
 local function box(parent,name,size,pos,color)
- local f=Instance.new('Frame');f.Name=name;f.Size=size;f.Position=pos;f.BorderSizePixel=0;f.BackgroundColor3=color;f.Parent=parent;round(f);return f
+ local f=Instance.new('Frame');f.Name=name;f.Size=size;f.Position=pos;f.BorderSizePixel=0;f.BackgroundColor3=color;f.ZIndex=6;f.Parent=parent;round(f);return f
 end
 local function label(parent,text,size,pos,fontSize,color)
- local l=Instance.new('TextLabel');l.BackgroundTransparency=1;l.Size=size;l.Position=pos;l.Text=text;l.TextColor3=color or C.text;l.TextSize=fontSize or 15;l.Font=Enum.Font.Gotham;l.TextXAlignment=Enum.TextXAlignment.Left;l.Parent=parent;return l
+ local l=Instance.new('TextLabel');l.ZIndex=8;l.BackgroundTransparency=1;l.Size=size;l.Position=pos;l.Text=text;l.TextColor3=color or C.text;l.TextSize=fontSize or 15;l.Font=Enum.Font.Gotham;l.TextXAlignment=Enum.TextXAlignment.Left;l.Parent=parent;return l
 end
 local function click(parent,text,size,pos)
- local b=Instance.new('TextButton');b.Size=size;b.Position=pos;b.Text=text;b.TextColor3=C.text;b.TextSize=15;b.Font=Enum.Font.GothamBold;b.BackgroundColor3=C.card;b.BorderSizePixel=0;b.Parent=parent;round(b,8)
+ local b=Instance.new('TextButton');b.ZIndex=7;b.Size=size;b.Position=pos;b.Text=text;b.TextColor3=C.text;b.TextSize=15;b.Font=Enum.Font.GothamBold;b.BackgroundColor3=C.card;b.BorderSizePixel=0;b.Parent=parent;round(b,8)
  local stroke=Instance.new('UIStroke');stroke.Color=C.blue;stroke.Transparency=.7;stroke.Parent=b
  return b
 end
@@ -28,21 +28,24 @@ local ambientGradient=Instance.new('UIGradient');ambientGradient.Color=ColorSequ
 local ambientBase=Instance.new('Frame');ambientBase.Size=UDim2.fromScale(1,1);ambientBase.BackgroundColor3=Color3.fromRGB(13,21,37);ambientBase.BorderSizePixel=0;ambientBase.ZIndex=1;ambientBase.Parent=ambient;ambientGradient.Parent=ambientBase
 local animTweens={}
 for i=1,17 do
- local dot=Instance.new('Frame');dot.Name='MovingLight'..i;dot.BorderSizePixel=0;dot.Size=UDim2.fromOffset(i%4==0 and 7 or 4,i%4==0 and 7 or 4);dot.BackgroundColor3=i%3==0 and Color3.fromRGB(82,203,255) or Color3.fromRGB(43,112,248);dot.BackgroundTransparency=.35;dot.ZIndex=2;dot.Position=UDim2.new(((i*37)%100)/100,0,1.1,0);dot.Parent=ambient
+ local dot=Instance.new('Frame');dot.Name='MovingLight'..i;dot.BorderSizePixel=0;dot.Size=UDim2.fromOffset(i%4==0 and 7 or 4,i%4==0 and 7 or 4);dot.BackgroundColor3=i%3==0 and Color3.fromRGB(82,203,255) or Color3.fromRGB(43,112,248);dot.BackgroundTransparency=.08;dot.ZIndex=2;dot.Position=UDim2.new(((i*37)%100)/100,0,1.1,0);dot.Parent=ambient
  local corner=Instance.new('UICorner');corner.CornerRadius=UDim.new(1,0);corner.Parent=dot
  local duration=5+(i%6)*1.3
- local tw=TweenService:Create(dot,TweenInfo.new(duration,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,-1,false,(i%8)*.55),{Position=UDim2.new(((i*37+13)%100)/100,0,-.12,0),BackgroundTransparency=.88});tw:Play();table.insert(animTweens,tw)
+ local tw=TweenService:Create(dot,TweenInfo.new(duration,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,-1,false,(i%8)*.55),{Position=UDim2.new(((i*37+13)%100)/100,0,-.12,0),BackgroundTransparency=.45});tw:Play();table.insert(animTweens,tw)
 end
-local glow=Instance.new('Frame');glow.Name='MovingGlow';glow.BorderSizePixel=0;glow.BackgroundColor3=Color3.fromRGB(28,82,163);glow.BackgroundTransparency=.87;glow.Size=UDim2.new(.35,0,1,0);glow.Position=UDim2.new(-.4,0,0,0);glow.ZIndex=2;glow.Parent=ambient
+local glow=Instance.new('Frame');glow.Name='MovingGlow';glow.BorderSizePixel=0;glow.BackgroundColor3=Color3.fromRGB(28,82,163);glow.BackgroundTransparency=.55;glow.Size=UDim2.new(.35,0,1,0);glow.Position=UDim2.new(-.4,0,0,0);glow.ZIndex=2;glow.Parent=ambient
 local glowGradient=Instance.new('UIGradient');glowGradient.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.5,.25),NumberSequenceKeypoint.new(1,1)});glowGradient.Parent=glow
 local glowTween=TweenService:Create(glow,TweenInfo.new(9,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,-1),{Position=UDim2.new(1.05,0,0,0)});glowTween:Play();table.insert(animTweens,glowTween)
-local sidebar=box(main,'Sidebar',UDim2.new(0,172,1,0),UDim2.new(),C.side)
+local pulse=Instance.new('Frame');pulse.Name='PulseLine';pulse.BorderSizePixel=0;pulse.BackgroundColor3=Color3.fromRGB(30,170,255);pulse.BackgroundTransparency=.2;pulse.Size=UDim2.new(.75,0,0,2);pulse.Position=UDim2.new(-.8,0,.6,0);pulse.ZIndex=3;pulse.Parent=ambient
+local pulseGradient=Instance.new('UIGradient');pulseGradient.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.5,0),NumberSequenceKeypoint.new(1,1)});pulseGradient.Parent=pulse
+local pulseTween=TweenService:Create(pulse,TweenInfo.new(6,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1),{Position=UDim2.new(1.05,0,.25,0)});pulseTween:Play();table.insert(animTweens,pulseTween)
+local sidebar=box(main,'Sidebar',UDim2.new(0,172,1,0),UDim2.new(),C.side);sidebar.ZIndex=5
 local title=label(sidebar,'NEXUS',UDim2.fromOffset(145,35),UDim2.fromOffset(20,22),26,C.blue);title.Font=Enum.Font.GothamBold
 label(sidebar,'HUB  /  V4 PRO',UDim2.fromOffset(145,22),UDim2.fromOffset(21,59),12,C.muted)
-local content=box(main,'Content',UDim2.new(1,-192,1,-35),UDim2.fromOffset(182,18),C.bg);content.BackgroundTransparency=.68;content.ZIndex=3
+local content=box(main,'Content',UDim2.new(1,-192,1,-35),UDim2.fromOffset(182,18),C.bg);content.BackgroundTransparency=.88;content.ZIndex=3
 local pages={};local nav={};local current='Home'
 local function page(name)
- local f=Instance.new('ScrollingFrame');f.Name=name;f.Size=UDim2.fromScale(1,1);f.BackgroundTransparency=1;f.ScrollBarThickness=3;f.ScrollBarImageColor3=C.blue;f.CanvasSize=UDim2.new();f.AutomaticCanvasSize=Enum.AutomaticSize.Y;f.Visible=false;f.ZIndex=4;f.Parent=content
+ local f=Instance.new('ScrollingFrame');f.Name=name;f.Size=UDim2.fromScale(1,1);f.BackgroundTransparency=1;f.ScrollBarThickness=3;f.ScrollBarImageColor3=C.blue;f.CanvasSize=UDim2.new();f.AutomaticCanvasSize=Enum.AutomaticSize.Y;f.Visible=false;f.ZIndex=5;f.Parent=content
  local layout=Instance.new('UIListLayout');layout.Padding=UDim.new(0,10);layout.SortOrder=Enum.SortOrder.LayoutOrder;layout.Parent=f
  local pad=Instance.new('UIPadding');pad.PaddingTop=UDim.new(0,8);pad.PaddingLeft=UDim.new(0,8);pad.PaddingRight=UDim.new(0,10);pad.PaddingBottom=UDim.new(0,12);pad.Parent=f
  pages[name]=f;return f
@@ -88,7 +91,7 @@ for i,name in ipairs(names)do
  b.MouseButton1Click:Connect(function()
   current=name
   for k,p in pairs(pages)do p.Visible=(k==name)end
-  for k,n in pairs(nav)do n.BackgroundColor3=(k==name) and C.blue or C.card end
+  for k,n in pairs(nav)do n.BackgroundColor3=(k==name) and C.blue or C.card;n.TextColor3=C.text end
  end)
 end
 pages.Home.Visible=true;nav.Home.BackgroundColor3=C.blue
@@ -214,7 +217,7 @@ _G.NexusCleanup=function()
  for p in pairs(marks) do clear(p) end
  gui:Destroy()
 end
-print('NEXUS HUB V4.1 PRO ANIMATED READY')
+print('NEXUS HUB V4.2 PRO UI FIX READY')
 return state
 
 
