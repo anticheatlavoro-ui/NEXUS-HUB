@@ -317,5 +317,26 @@ Players.PlayerRemoving:Connect(function(targetPlayer)
 end)
 
 print("NEXUS HUB ESP + AIMBOT READY")
+-- NEXUS HUB V2 - SHIFT TOGGLE
+
+local UIS = game:GetService("UserInputService")
+
+UIS.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then
+        return
+    end
+
+    if input.KeyCode == Enum.KeyCode.LeftShift
+        or input.KeyCode == Enum.KeyCode.RightShift then
+
+        Frame.Visible = not Frame.Visible
+
+        if not Frame.Visible then
+            ESPSettings.Visible = false
+        end
+
+        print("NEXUS MENU:", Frame.Visible)
+    end
+end)
 
 return Nexus
