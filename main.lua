@@ -139,6 +139,9 @@ local function buildSkeleton(ch)
  return items,beams
 end
 local function getCharacter(player)
+ if not character then
+    warn("[NEXUS DEBUG] Character mancante:", player.Name)
+end
     if not player or not player:IsA("Player") then
         return nil, "INVALID_PLAYER"
     end
