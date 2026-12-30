@@ -365,5 +365,48 @@ local topLine=Instance.new('Frame')
 topLine.Name='PremiumAccentLine';topLine.Size=UDim2.new(1,-194,0,2);topLine.Position=UDim2.fromOffset(183,13)
 topLine.BackgroundColor3=PREMIUM.accent;topLine.BackgroundTransparency=.18;topLine.BorderSizePixel=0;topLine.ZIndex=12;topLine.Parent=main
 premiumGradient(topLine,Color3.fromRGB(29,110,255),Color3.fromRGB(80,235,255),0)
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+
+local me = Players.LocalPlayer
+
+-- Controlla se una parte del personaggio è visibile
+local function isVisible(camera, targetPart)
+    if not camera or not targetPart then
+        return false
+    end
+
+    local targetCharacter = targetPart:FindFirstAncestorOfClass("Model")
+
+    if not targetCharacter then
+        return false
+    end
+
+    local origin = camera.CFrame.Position
+    local direction = targetPart.Position - origin
+
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.IgnoreWater = true
+
+    -- Ignora il nostro personaggio
+    local ignore = {camera}
+
+    if me.Character then
+        table.insert(ignore, me.Character)
+    end
+
+    params.FilterDescendantsInstances = ignore
+
+    -- Controlla se ci sono ostacoli
+    local result = Workspace:Raycast(origin, direction, params)
+
+    if not result then
+        return false
+    end
+
+    -- TRUE se il primo oggetto colpito appartiene al bersaglio
+    return result.Instance:IsDescendantOf(targetCharacter)
+end
 print('NEXUS PREMIUM UI PATCH READY')
 return S
