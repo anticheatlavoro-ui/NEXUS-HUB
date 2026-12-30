@@ -231,3 +231,68 @@ _G.NexusCleanup=function()
 end
 print('NEXUS HUB V4.8 SAFE READY')
 return S
+-- NEXUS UI PREMIUM | Incolla prima dell'ultima istruzione "return S" della V4.8.
+-- Modifica soltanto l'aspetto: non sostituisce le funzioni esistenti.
+local PREMIUM={accent=Color3.fromRGB(64,150,255),surface=Color3.fromRGB(17,25,43),card=Color3.fromRGB(25,37,59),muted=Color3.fromRGB(151,175,210)}
+local function premiumCorner(obj,r)
+ local c=obj:FindFirstChildOfClass('UICorner') or Instance.new('UICorner')
+ c.CornerRadius=UDim.new(0,r);c.Parent=obj
+end
+local function premiumStroke(obj,opacity)
+ local stroke=obj:FindFirstChild('PremiumStroke') or Instance.new('UIStroke')
+ stroke.Name='PremiumStroke';stroke.Color=PREMIUM.accent;stroke.Thickness=1;stroke.Transparency=opacity;stroke.Parent=obj
+end
+local function premiumGradient(obj,a,b,rotation)
+ local grad=obj:FindFirstChild('PremiumGradient') or Instance.new('UIGradient')
+ grad.Name='PremiumGradient';grad.Color=ColorSequence.new(a,b);grad.Rotation=rotation or 90;grad.Parent=obj
+end
+main.BackgroundColor3=Color3.fromRGB(10,15,28)
+premiumCorner(main,14);premiumStroke(main,.45)
+sidebar.BackgroundColor3=Color3.fromRGB(15,24,43)
+premiumGradient(sidebar,Color3.fromRGB(16,29,53),Color3.fromRGB(10,17,31),90)
+content.BackgroundColor3=PREMIUM.surface
+content.BackgroundTransparency=.12
+premiumCorner(content,12);premiumStroke(content,.85)
+for _,p in pairs(pages) do
+ for _,child in ipairs(p:GetChildren()) do
+  if child:IsA('Frame') and child~=ambient then
+   child.BackgroundColor3=PREMIUM.card
+   premiumCorner(child,10)
+   premiumStroke(child,.92)
+   child.ClipsDescendants=false
+  end
+ end
+end
+for name,navButton in pairs(nav) do
+ navButton.AutoButtonColor=false
+ navButton.TextColor3=Color3.fromRGB(238,246,255)
+ premiumCorner(navButton,10)
+ premiumStroke(navButton,.82)
+ navButton.MouseEnter:Connect(function()
+  if navButton.Parent then TS:Create(navButton,TweenInfo.new(.16),{BackgroundColor3=Color3.fromRGB(43,88,157)}):Play() end
+ end)
+ navButton.MouseLeave:Connect(function()
+  if navButton.Parent then
+   local active=pages[name] and pages[name].Visible
+   TS:Create(navButton,TweenInfo.new(.16),{BackgroundColor3=active and Color3.fromRGB(40,106,230) or Color3.fromRGB(29,43,68)}):Play()
+  end
+ end)
+end
+for _,p in pairs(pages) do
+ for _,row in ipairs(p:GetChildren()) do
+  if row:IsA('Frame') then
+   local track=row:FindFirstChild('ToggleTrack')
+   if track then
+    premiumCorner(track,11)
+    premiumStroke(track,.65)
+    local status=track:FindFirstChild('Status')
+    if status then status.TextSize=13 end
+   end
+  end
+ end
+end
+local topLine=Instance.new('Frame')
+topLine.Name='PremiumAccentLine';topLine.Size=UDim2.new(1,-194,0,2);topLine.Position=UDim2.fromOffset(183,13)
+topLine.BackgroundColor3=PREMIUM.accent;topLine.BackgroundTransparency=.18;topLine.BorderSizePixel=0;topLine.ZIndex=12;topLine.Parent=main
+premiumGradient(topLine,Color3.fromRGB(29,110,255),Color3.fromRGB(80,235,255),0)
+print('NEXUS PREMIUM UI PATCH READY')
