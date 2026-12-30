@@ -140,28 +140,42 @@ local function getCharacter(player)
         return nil, "INVALID_PLAYER"
     end
 
+
+
     local character = player.Character
     if not character then
         return nil, "CHARACTER_MISSING"
     end
 
+
+
     if not character:IsA("Model") then
         return nil, "INVALID_MODEL"
     end
+
+
 
     if not character:IsDescendantOf(workspace) then
         return nil, "NOT_IN_WORKSPACE"
     end
 
+
+
     local root = character:FindFirstChild("HumanoidRootPart")
     local head = character:FindFirstChild("Head")
+
+
 
     if not root and not head then
         return nil, "PARTS_MISSING"
     end
 
+
+
     return character, "READY"
 end
+
+
 
 local function update()
  local count,loaded,heads,humanoids,created=0,0,0,0,0
@@ -254,6 +268,8 @@ print('NEXUS HUB V4.8 SAFE READY')
 
 
 
+
+
 -- NEXUS UI PREMIUM | Incolla prima dell'ultima istruzione "return S" della V4.8.
 -- Modifica soltanto l'aspetto: non sostituisce le funzioni esistenti.
 local PREMIUM={accent=Color3.fromRGB(64,150,255),surface=Color3.fromRGB(17,25,43),card=Color3.fromRGB(25,37,59),muted=Color3.fromRGB(151,175,210)}
@@ -320,3 +336,4 @@ topLine.BackgroundColor3=PREMIUM.accent;topLine.BackgroundTransparency=.18;topLi
 premiumGradient(topLine,Color3.fromRGB(29,110,255),Color3.fromRGB(80,235,255),0)
 print('NEXUS PREMIUM UI PATCH READY')
 return S
+
